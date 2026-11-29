@@ -30,3 +30,7 @@ BOOK,Dune,,...,TO_READ,...,Frank Herbert,9782070368228,...,true
 ```
 
 L'import complète chaque livre depuis Open Library (couverture, description, éditeur, pages, ids : par ISBN, sinon titre + auteur ; Google Books en secours), en best effort : hors ligne ou sans correspondance, la ligne est importée telle quelle. Statut, favori, note et date de la ligne sont toujours conservés. Les doublons sont ignorés (comptés dans « ignorés »).
+
+### Exports Babelio
+
+L’import reconnaît les en-têtes français `Titre`, `Auteur`, `ISBN` et `Statut`, avec séparateur virgule, point-virgule ou tabulation. Les fichiers UTF-8 et Windows-1252 sont acceptés. Chaque ligne passe par le même enrichissement et la même détection de doublons qu’un livre importé depuis Backlog. Le partage Android d’une fiche Babelio prépare une recherche du titre dans le catalogue Livres.

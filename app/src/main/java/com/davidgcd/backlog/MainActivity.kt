@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
         when {
             data != null && data.scheme == DetailLink.SCHEME && data.host == "action" -> pendingAction = actionFrom(data.pathSegments)
             intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true -> {
-                when (val target = SharedText.parse(intent.getStringExtra(Intent.EXTRA_TEXT))) {
+                when (val target = SharedText.parse(intent.getStringExtra(Intent.EXTRA_TEXT), intent.getStringExtra(Intent.EXTRA_SUBJECT))) {
                     is SharedTarget.Detail -> pendingLink = target.link
                     is SharedTarget.Search -> pendingAction = AppAction.Search(target.medium.toMediaType(), target.query)
                     null -> Unit

@@ -16,3 +16,8 @@ Onglet **Découvrir** → pastille **Livres** : tendances de la semaine et grand
 ## Partager
 - Onglet **Livres** → icône partage : *Ma librairie* (jeux, films & séries et livres, un onglet chacun) ou *Uniquement cet onglet* (tes livres, classés par ta note).
 - Fiche d'un livre → icône partage : un lien pour ce livre seul (couverture, statut, étoiles).
+
+## Babelio
+
+- **Rechercher et ajouter un livre.** Dans **Livres → Catalogue**, saisis un titre ou un ISBN et touche **Rechercher sur Babelio**. Depuis la fiche Babelio, partage le lien vers **Backlog**. Vérifie l’édition dans les résultats du catalogue Backlog et touche **+** pour l’ajouter.
+- **Importer ta bibliothèque.** Sur le site Babelio, ouvre **Paramètres → Exporter ma bibliothèque**. Dans Backlog, choisis **Réglages → Données → Importer un CSV** et sélectionne le fichier téléchargé. Backlog récupère les livres présents dans le fichier, leur statut et leur note, arrondie à l’étoile entière. Les doublons sont ignorés.

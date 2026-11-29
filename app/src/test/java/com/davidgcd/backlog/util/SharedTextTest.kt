@@ -37,6 +37,15 @@ class SharedTextTest {
     }
 
     @Test
+    fun `sharing a Babelio book opens the books catalogue`() {
+        val link = "https://www.babelio.com/livres/Damasio-La-Horde-du-Contrevent/5420"
+        val expected = SharedTarget.Search(Medium.BOOK, "La Horde du Contrevent")
+        assertEquals(expected, SharedText.parse(link))
+        assertEquals(expected, SharedText.parse(link, "La Horde du Contrevent - Babelio"))
+        assertNull(SharedText.parse("https://example.org/babelio.com/livres/Damasio-La-Horde-du-Contrevent/5420"))
+    }
+
+    @Test
     fun `an IMDb link keeps the text sent with it as the query`() {
         assertEquals(SharedTarget.Search(Medium.MOVIE, "Dune 2"), SharedText.parse("Dune 2 https://www.imdb.com/title/tt15239678/"))
         assertNull(SharedText.parse("https://www.imdb.com/title/tt15239678/"))

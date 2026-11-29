@@ -230,7 +230,9 @@ fun SettingsScreen(
                 GlassButton(
                     text = stringResource(R.string.settings_import_csv),
                     onClick = {
-                        if (!isImporting) importLauncher.launch(arrayOf("text/*", "text/comma-separated-values"))
+                        if (!isImporting) {
+                            importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel"))
+                        }
                     },
                     modifier = Modifier.weight(1f),
                 )

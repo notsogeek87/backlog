@@ -8,8 +8,11 @@ import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.model.GameStatus
 import com.davidgcd.backlog.util.AppLogger
 import com.davidgcd.backlog.util.TitleSimilarity
-import java.io.BufferedReader
-import java.io.InputStreamReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.Charset
 
 /** [cancelled] = the user stopped the import midway; the counts cover the rows processed until then. */
 data class CsvImportResult(
@@ -36,12 +39,19 @@ class CsvImportService(
     private val bookRepository: BookRepository? = null,
 ) {
     suspend fun import(uri: Uri, onProgress: (CsvImportProgress) -> Unit = {}): CsvImportResult {
-        val lines = context.contentResolver.openInputStream(uri)?.use { input ->
-            BufferedReader(InputStreamReader(input)).readLines()
+        val bytes = withContext(Dispatchers.IO) {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
         } ?: return CsvImportResult(added = 0, skipped = 0, failedNames = emptyList())
+        val text = try {
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (_: CharacterCodingException) {
+            bytes.toString(Charset.forName("windows-1252"))
+        }
+        val lines = text.removePrefix("\uFEFF").lineSequence().toList()
 
         if (lines.isEmpty()) return CsvImportResult(added = 0, skipped = 0, failedNames = emptyList())
 
+        val babelio = BabelioCsv.detect(lines.first())
         val header = CsvFormat.parseRow(lines.first()).map { it.trim() }
         val nameIndex = header.indexOf(CsvColumn.NAME.header)
         val idIndex = header.indexOf(CsvColumn.IGDB_ID.header)
@@ -65,13 +75,31 @@ class CsvImportService(
             rows.forEachIndexed { index, line ->
                 val fields = CsvFormat.parseRow(line)
                 val type = typeIndex.takeIf { it >= 0 }?.let { fields.getOrNull(it) }
-                if (BookCsv.isBook(type)) {
+                if (babelio != null || BookCsv.isBook(type)) {
                     // A book comes from the file; what it lacks (cover, description…) is completed from Open Library, best effort.
-                    val book = BookCsv.fromRow { column ->
-                        header.indexOf(column).takeIf { it >= 0 }?.let { fields.getOrNull(it) }?.trim()?.ifEmpty { null }
+                    val book = if (babelio != null) {
+                        babelio.parse(line)
+                    } else {
+                        BookCsv.fromRow { column ->
+                            header.indexOf(column).takeIf { it >= 0 }?.let { fields.getOrNull(it) }?.trim()?.ifEmpty { null }
+                        }
                     }
-                    if (book != null && bookRepository != null && bookRepository.addSaved(bookRepository.completeFromCatalog(book)) is BookAddResult.Added) added++ else skipped++
-                    onProgress(CsvImportProgress(done = index + 1, total = rows.size))
+                    try {
+                        val books = bookRepository
+                        if (book != null && books != null && books.addSaved(books.completeFromCatalog(book)) is BookAddResult.Added) {
+                            added++
+                        } else {
+                            skipped++
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        AppLogger.network.warn("Book CSV import row failed: ${e.message}")
+                        skipped++
+                        book?.title?.let(failedNames::add)
+                    } finally {
+                        onProgress(CsvImportProgress(done = index + 1, total = rows.size))
+                    }
                     return@forEachIndexed
                 }
                 val name = nameIndex.takeIf { it >= 0 }?.let { fields.getOrNull(it) }?.trim().orEmpty()

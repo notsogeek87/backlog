@@ -11,7 +11,7 @@ object CsvFormat {
             }
         }
 
-    fun parseRow(line: String): List<String> {
+    fun parseRow(line: String, delimiter: Char = ','): List<String> {
         val fields = mutableListOf<String>()
         val current = StringBuilder()
         var inQuotes = false
@@ -24,7 +24,7 @@ object CsvFormat {
                     i++
                 }
                 c == '"' -> inQuotes = !inQuotes
-                c == ',' && !inQuotes -> {
+                c == delimiter && !inQuotes -> {
                     fields.add(current.toString())
                     current.clear()
                 }

@@ -19,18 +19,18 @@ object SharedText {
     private val url = Regex("""https?://[^\s]+""")
     private const val MAX_QUERY = 120
 
-    fun parse(text: String?): SharedTarget? {
+    fun parse(text: String?, subject: String? = null): SharedTarget? {
         val raw = text?.trim().orEmpty()
         if (raw.isEmpty()) return null
         val link = url.find(raw)?.value
-        if (link != null) fromLink(link, raw.replace(link, " "))?.let { return it }
+        if (link != null) fromLink(link, raw.replace(link, " "), subject)?.let { return it }
         val plain = (if (link != null) raw.replace(link, " ") else raw).replace(Regex("\\s+"), " ").trim()
         if (plain.isEmpty()) return null
         Isbn.fromQuery(plain)?.let { return SharedTarget.Search(Medium.BOOK, it) }
         return SharedTarget.Search(null, plain.take(MAX_QUERY))
     }
 
-    private fun fromLink(link: String, rest: String): SharedTarget? {
+    private fun fromLink(link: String, rest: String, subject: String?): SharedTarget? {
         val clean = link.trimEnd('.', ',', ')', ']')
         val host = clean.substringAfter("://").substringBefore('/').removePrefix("www.").lowercase()
         val path = clean.substringAfter("://").substringAfter('/', "").substringBefore('?').substringBefore('#').trim('/')
@@ -46,6 +46,14 @@ object SharedText {
             }
             host.endsWith("steampowered.com") && parts.size >= 3 && parts[0] == "app" -> searchOf(Medium.GAME, parts[2])
             host.endsWith("igdb.com") && parts.size >= 2 && parts[0] == "games" -> searchOf(Medium.GAME, parts[1])
+            host == "babelio.com" && parts.size >= 3 && parts[0] == "livres" && parts[2].toLongOrNull() != null -> {
+                val title = subject?.substringBefore(" - Babelio")?.trim().orEmpty()
+                if (title.isNotBlank() && !title.equals("Babelio", ignoreCase = true)) {
+                    SharedTarget.Search(Medium.BOOK, title.take(MAX_QUERY))
+                } else {
+                    searchOf(Medium.BOOK, parts[1].substringAfter('-'))
+                }
+            }
             host.endsWith("goodreads.com") && parts.size >= 3 && parts[0] == "book" ->
                 searchOf(Medium.BOOK, parts[2].substringAfter('.').substringAfter('-'))
             host.endsWith("openlibrary.org") && parts.size >= 3 && parts[0] in setOf("works", "books") -> searchOf(Medium.BOOK, parts[2])

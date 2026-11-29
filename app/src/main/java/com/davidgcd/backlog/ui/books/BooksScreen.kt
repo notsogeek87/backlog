@@ -1,6 +1,7 @@
 package com.davidgcd.backlog.ui.books
 
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -50,6 +51,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -138,6 +141,7 @@ fun BooksScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val openLabel = stringResource(R.string.action_open)
     val undoLabel = stringResource(R.string.action_undo)
 
@@ -362,6 +366,21 @@ fun BooksScreen(
                 SearchScopePills(searchScope, onScope = { openSearch(it, query) })
             }
             if (showSearch && searchScope == SearchScope.CATALOG) {
+                if (query.isNotBlank()) {
+                    TextButton(onClick = {
+                        val url = Uri.parse("https://www.babelio.com/recherche.php").buildUpon()
+                            .appendQueryParameter("Recherche", query.trim())
+                            .appendQueryParameter("item_recherche", "livres")
+                            .build()
+                        try {
+                            uriHandler.openUri(url.toString())
+                        } catch (_: IllegalArgumentException) {
+                            snack(context.getString(R.string.books_babelio_browser_error))
+                        }
+                    }) {
+                        Text(stringResource(R.string.books_search_babelio))
+                    }
+                }
                 SearchFeedback(
                     isSearching = isSearching,
                     // Never the technical cause: only what the user can do about it.
