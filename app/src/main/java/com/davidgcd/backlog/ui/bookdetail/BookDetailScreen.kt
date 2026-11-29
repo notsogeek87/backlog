@@ -91,7 +91,6 @@ import com.davidgcd.backlog.util.BookLanguages
 import com.davidgcd.backlog.util.BookShareText
 import com.davidgcd.backlog.util.DetailLink
 import com.davidgcd.backlog.util.DetailPreview
-import com.davidgcd.backlog.util.babelioSearchUrl
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,19 +117,23 @@ fun BookDetailScreen(
         else -> null
     }?.let { BookImage.sized(it, 'L') }
 
-    /** Adds a book (or one of its editions) and says what happened; "Ouvrir" leads to the existing one. */
+    var openingBabelio by remember { mutableStateOf(false) }
     val openInBabelio: (Book) -> Unit = { book ->
-        val query = book.canonicalIsbn13
-            ?: listOfNotNull(book.title, book.authors.firstOrNull()).joinToString(" ")
-        try {
-            uriHandler.openUri(babelioSearchUrl(query))
-        } catch (_: IllegalArgumentException) {
+        if (!openingBabelio) {
+            openingBabelio = true
             scope.launch {
-                snackbarHostState.showSnackbar(context.getString(R.string.books_babelio_browser_error))
+                try {
+                    uriHandler.openUri(viewModel.babelioUrl(book))
+                } catch (_: IllegalArgumentException) {
+                    snackbarHostState.showSnackbar(context.getString(R.string.books_babelio_browser_error))
+                } finally {
+                    openingBabelio = false
+                }
             }
         }
     }
 
+    /** Adds a book (or one of its editions) and reports the result. */
     val addBook: (Book) -> Unit = { book ->
         viewModel.add(book) { result ->
             scope.launch {
@@ -259,6 +262,7 @@ fun BookDetailScreen(
                         },
                         onAdd = addBook,
                         onOpenInBabelio = openInBabelio,
+                        openingBabelio = openingBabelio,
                         onOpenBook = onOpenBook,
                     )
                     is BookDetailState.Remote -> BookContent(
@@ -272,6 +276,7 @@ fun BookDetailScreen(
                         onRemove = {},
                         onAdd = addBook,
                         onOpenInBabelio = openInBabelio,
+                        openingBabelio = openingBabelio,
                         onOpenBook = onOpenBook,
                     )
                 }
@@ -302,6 +307,7 @@ private fun BookContent(
     onRemove: () -> Unit,
     onAdd: (Book) -> Unit,
     onOpenInBabelio: (Book) -> Unit,
+    openingBabelio: Boolean,
     onOpenBook: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -404,7 +410,7 @@ private fun BookContent(
                     )
                 }
                 GlassButton(
-                    text = stringResource(R.string.action_open_babelio),
+                    text = stringResource(if (openingBabelio) R.string.action_opening_babelio else R.string.action_open_babelio),
                     onClick = { onOpenInBabelio(book) },
                     modifier = Modifier.fillMaxWidth(),
                 )

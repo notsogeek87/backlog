@@ -3,6 +3,7 @@ package com.davidgcd.backlog.ui.bookdetail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.davidgcd.backlog.data.babelio.BabelioLookup
 import com.davidgcd.backlog.data.local.BookEntity
 import com.davidgcd.backlog.data.repository.BookAddResult
 import com.davidgcd.backlog.data.repository.BookRepository
@@ -10,6 +11,7 @@ import com.davidgcd.backlog.data.repository.toBook
 import com.davidgcd.backlog.data.share.ShareLinkService
 import com.davidgcd.backlog.data.share.toShareItem
 import com.davidgcd.backlog.util.AppLogger
+import com.davidgcd.backlog.util.babelioSearchUrl
 import com.davidgcd.backlog.model.Book
 import com.davidgcd.backlog.model.ReadStatus
 import kotlinx.coroutines.CancellationException
@@ -135,6 +137,13 @@ class BookDetailViewModel(
             AppLogger.network.error("Share link: publishing the book page failed, sharing plain text instead", t)
             null
         }
+    }
+
+    suspend fun babelioUrl(book: Book): String {
+        val isbn = book.canonicalIsbn13
+        val directUrl = isbn?.let { BabelioLookup.bookUrl(it) }
+        val search = isbn ?: listOfNotNull(book.title, book.authors.firstOrNull()).joinToString(" ")
+        return directUrl ?: babelioSearchUrl(search)
     }
 
     fun setStatus(book: BookEntity, status: ReadStatus) {
