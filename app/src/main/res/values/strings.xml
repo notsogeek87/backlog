@@ -670,6 +670,7 @@
         <item quantity="one">%1$d page lue</item>
         <item quantity="other">%1$d pages lues</item>
     </plurals>
+    <string name="action_open_babelio">Ouvrir dans Babelio</string>
     <string name="books_search_babelio">Rechercher sur Babelio</string>
     <string name="books_babelio_browser_error">Impossible d’ouvrir le navigateur</string>
 </resources>

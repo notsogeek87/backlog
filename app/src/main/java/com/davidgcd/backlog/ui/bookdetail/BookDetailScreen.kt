@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +91,7 @@ import com.davidgcd.backlog.util.BookLanguages
 import com.davidgcd.backlog.util.BookShareText
 import com.davidgcd.backlog.util.DetailLink
 import com.davidgcd.backlog.util.DetailPreview
+import com.davidgcd.backlog.util.babelioSearchUrl
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -105,6 +107,7 @@ fun BookDetailScreen(
     val savedBooks by viewModel.savedBooks.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val openLabel = stringResource(R.string.action_open)
     val appSnackbar = LocalAppSnackbar.current
@@ -116,6 +119,18 @@ fun BookDetailScreen(
     }?.let { BookImage.sized(it, 'L') }
 
     /** Adds a book (or one of its editions) and says what happened; "Ouvrir" leads to the existing one. */
+    val openInBabelio: (Book) -> Unit = { book ->
+        val query = book.canonicalIsbn13
+            ?: listOfNotNull(book.title, book.authors.firstOrNull()).joinToString(" ")
+        try {
+            uriHandler.openUri(babelioSearchUrl(query))
+        } catch (_: IllegalArgumentException) {
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.books_babelio_browser_error))
+            }
+        }
+    }
+
     val addBook: (Book) -> Unit = { book ->
         viewModel.add(book) { result ->
             scope.launch {
@@ -243,6 +258,7 @@ fun BookDetailScreen(
                             }
                         },
                         onAdd = addBook,
+                        onOpenInBabelio = openInBabelio,
                         onOpenBook = onOpenBook,
                     )
                     is BookDetailState.Remote -> BookContent(
@@ -255,6 +271,7 @@ fun BookDetailScreen(
                         onRate = {},
                         onRemove = {},
                         onAdd = addBook,
+                        onOpenInBabelio = openInBabelio,
                         onOpenBook = onOpenBook,
                     )
                 }
@@ -284,6 +301,7 @@ private fun BookContent(
     onRate: (Int) -> Unit,
     onRemove: () -> Unit,
     onAdd: (Book) -> Unit,
+    onOpenInBabelio: (Book) -> Unit,
     onOpenBook: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -385,6 +403,11 @@ private fun BookContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                GlassButton(
+                    text = stringResource(R.string.action_open_babelio),
+                    onClick = { onOpenInBabelio(book) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (saved != null) {
                     GlassButton(
                         text = stringResource(R.string.action_remove_from_books),

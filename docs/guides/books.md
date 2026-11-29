@@ -19,5 +19,7 @@ Onglet **Découvrir** → pastille **Livres** : tendances de la semaine et grand
 
 ## Babelio
 
+- **Ajouter à ta bibliothèque Babelio.** Dans Backlog, ouvre la fiche du livre et touche **Ouvrir dans Babelio**. La recherche utilise l’ISBN s’il est connu, ou le titre et l’auteur. Choisis l’édition et confirme l’ajout sur Babelio.
+
 - **Rechercher et ajouter un livre.** Dans **Livres → Catalogue**, saisis un titre ou un ISBN et touche **Rechercher sur Babelio**. Depuis la fiche Babelio, partage le lien vers **Backlog**. Vérifie l’édition dans les résultats du catalogue Backlog et touche **+** pour l’ajouter.
 - **Importer ta bibliothèque.** Sur le site Babelio, ouvre **Paramètres → Exporter ma bibliothèque**. Dans Backlog, choisis **Réglages → Données → Importer un CSV** et sélectionne le fichier téléchargé. Backlog récupère les livres présents dans le fichier, leur statut et leur note, arrondie à l’étoile entière. Les doublons sont ignorés.

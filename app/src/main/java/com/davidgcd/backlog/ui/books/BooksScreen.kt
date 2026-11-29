@@ -1,7 +1,6 @@
 package com.davidgcd.backlog.ui.books
 
 import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -123,6 +122,7 @@ import com.davidgcd.backlog.util.BookImage
 import com.davidgcd.backlog.util.BookShareText
 import com.davidgcd.backlog.util.DetailLink
 import com.davidgcd.backlog.util.DetailPreview
+import com.davidgcd.backlog.util.babelioSearchUrl
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -368,12 +368,8 @@ fun BooksScreen(
             if (showSearch && searchScope == SearchScope.CATALOG) {
                 if (query.isNotBlank()) {
                     TextButton(onClick = {
-                        val url = Uri.parse("https://www.babelio.com/recherche.php").buildUpon()
-                            .appendQueryParameter("Recherche", query.trim())
-                            .appendQueryParameter("item_recherche", "livres")
-                            .build()
                         try {
-                            uriHandler.openUri(url.toString())
+                            uriHandler.openUri(babelioSearchUrl(query))
                         } catch (_: IllegalArgumentException) {
                             snack(context.getString(R.string.books_babelio_browser_error))
                         }
