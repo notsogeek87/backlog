@@ -119,7 +119,9 @@ import com.davidgcd.backlog.ui.components.shareDetailLink
 import com.davidgcd.backlog.ui.components.tint
 import com.davidgcd.backlog.ui.search.CrossSearch
 import com.davidgcd.backlog.ui.search.CrossSearchState
+import com.davidgcd.backlog.ui.search.RecentSearches
 import com.davidgcd.backlog.ui.search.crossSearchItems
+import com.davidgcd.backlog.ui.search.rememberSearchHistory
 import com.davidgcd.backlog.ui.theme.Glass
 import com.davidgcd.backlog.util.BacklogShareText
 import com.davidgcd.backlog.util.DetailLink
@@ -172,6 +174,8 @@ fun BacklogScreen(
     val searchError by viewModel.searchError.collectAsState()
 
     val crossState by (crossSearch?.viewModel?.state ?: remember { MutableStateFlow(CrossSearchState()) }).collectAsState()
+
+    val searchHistory = rememberSearchHistory(MediaType.GAMES, showSearch, query, searchScope)
 
     fun runSearch(text: String, target: SearchScope) {
         if (target == SearchScope.CATALOG) {
@@ -414,11 +418,19 @@ fun BacklogScreen(
                     onQueryChange = { query = it; searchCarry?.let { c -> c.scope = searchScope; c.query = it }; runSearch(it, searchScope) },
                     placeholder = stringResource(if (searchScope == SearchScope.LIBRARY) R.string.search_library_placeholder else R.string.search_placeholder),
                     focusRequester = searchFocus,
-                    onSearch = { runSearch(query, searchScope) },
+                    onSearch = {
+                        searchHistory.record(query, searchScope)
+                        runSearch(query, searchScope)
+                    },
                 )
                 SearchScopePills(searchScope, onScope = { openSearch(it, query) })
             }
-            if (showSearch && searchScope == SearchScope.CATALOG) {
+            if (showSearch && query.isBlank() && searchHistory.entries.isNotEmpty()) {
+                RecentSearches(searchHistory.entries) { entry ->
+                    searchHistory.record(entry.query, entry.scope)
+                    openSearch(entry.scope, entry.query, focus = false)
+                }
+            } else if (showSearch && searchScope == SearchScope.CATALOG) {
                 SearchFeedback(
                     isSearching = isSearching,
                     errorText = searchError?.let {

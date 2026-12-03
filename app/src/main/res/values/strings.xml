@@ -38,6 +38,7 @@
     <string name="share_owner_prompt_skip">Sans pseudo</string>
     <string name="action_sort">Trier</string>
     <string name="action_filter">Filtrer</string>
+    <string name="search_recent">Recherches récentes</string>
     <string name="search_placeholder">Jeu, film, série ou livre…</string>
     <string name="search_also_in">Aussi dans %1$s</string>
     <string name="search_no_results">Aucun résultat</string>

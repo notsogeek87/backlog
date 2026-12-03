@@ -17,7 +17,11 @@ La loupe de la Bibliothèque ouvre un champ avec deux portées :
 - **Ma liste** : filtre instantané, accents et casse ignorés, tous les mots doivent correspondre (titre, auteur, distribution…). Aucun appel réseau. Portée par défaut quand la liste n'est pas vide.
 - **Catalogue** : recherche en ligne pour ajouter ; les résultats des deux autres médias suivent (« Aussi dans… »).
 
-Une recherche vide dans « Ma liste » propose « Chercher dans le catalogue ».
+Quand le champ est vide, **Recherches récentes** affiche jusqu’à dix recherches par onglet.
+Elles restent sur l’appareil après fermeture de Backlog. Touchez une recherche pour la
+relancer dans « Ma liste » ou « Catalogue », selon le mode utilisé.
+
+Une recherche sans résultat dans « Ma liste » propose « Chercher dans le catalogue ».
 
 ## Filtrer et trier
 Icône filtre → feuille unique : tri, affichage (Tous / Souhaités / Possédés pour les jeux), statut, genre, plateforme, archivés. Les changements s'appliquent derrière la feuille ; le bouton du bas annonce « Voir N résultats ». Les tuiles de stats du haut sont aussi des filtres de statut (un second toucher les retire). Les filtres actifs restent visibles en pastilles retirables.
