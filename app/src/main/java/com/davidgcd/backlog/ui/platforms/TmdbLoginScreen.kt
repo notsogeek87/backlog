@@ -2,6 +2,7 @@ package com.davidgcd.backlog.ui.platforms
 
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
+import android.net.Uri
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -193,6 +194,7 @@ private fun Centered(content: @Composable () -> Unit) {
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun TmdbWebView(url: String, onRedirect: (approved: Boolean) -> Unit) {
+    val callback = Uri.parse(TmdbLoginViewModel.REDIRECT_URL)
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
@@ -205,7 +207,12 @@ private fun TmdbWebView(url: String, onRedirect: (approved: Boolean) -> Unit) {
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                         val target = request.url
-                        if (target.toString().startsWith(TmdbLoginViewModel.REDIRECT_URL)) {
+                        if (
+                            request.isForMainFrame &&
+                            target.scheme == callback.scheme &&
+                            target.encodedAuthority == callback.encodedAuthority &&
+                            target.encodedPath == callback.encodedPath
+                        ) {
                             // v3 adds approved=true / denied=true; v4 just comes back, and the token exchange then says whether it was approved.
                             onRedirect(target.getQueryParameter("denied") != "true" && target.getQueryParameter("approved") != "false")
                             return true // never actually load the return address
