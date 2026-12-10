@@ -71,7 +71,12 @@ Voir [docs/api/metacritic.md](docs/api/metacritic.md).
 
 Petit serveur Vercel + Neon dans `server/` : voir [docs/api/share-server.md](docs/api/share-server.md).
 
+Les mises à jour intégrées utilisent LieluGit Updater 1.1.0. Android peut les installer sans confirmation
+quand ses conditions sont remplies. Play Protect peut toujours proposer une analyse.
+
 ## Signature
+
+La CI compare le certificat de chaque APK GitHub signé avec la clé de publication à l’empreinte attendue.
 
 Les APK des GitHub Releases (`main`) sont construits avec le buildType `github`
 (non debuggable, mises à jour intégrées actives) et signés par la **clé de

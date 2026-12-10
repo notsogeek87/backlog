@@ -29,6 +29,7 @@ fun UpdatePrompt(viewModel: AppUpdateViewModel) {
 
     // ON_START : au lancement ET quand l'app, restée en mémoire, repasse au premier plan.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.checkOnOpen() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.resumeInstallAfterPermission() }
 
     if (dismissed) return
 

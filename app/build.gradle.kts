@@ -156,7 +156,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
     // Mises à jour automatiques depuis les GitHub Releases (dépôt Maven vendoré : libs/lielugit-maven)
-    implementation("com.lielu:lielugit-updater:1.0.0")
+    implementation("com.lielu:lielugit-updater:1.1.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.6")
 
     // Couleur dominante de la jaquette (fond des fiches) et widget d'écran d'accueil (Glance).

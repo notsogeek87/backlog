@@ -19,6 +19,8 @@ class AppUpdateViewModel(
     private val updateManager: UpdateManager,
     val updatesEnabled: Boolean,
 ) : ViewModel() {
+    private val installRequest = UpdateInstallRequest(updateManager)
+
     val state = updateManager.state
 
     private val _dismissed = MutableStateFlow(false)
@@ -67,7 +69,7 @@ class AppUpdateViewModel(
         viewModelScope.launch {
             runCatching {
                 val apk = updateManager.downloadUpdate(update)
-                install(apk)
+                installRequest.install(apk)
             }
         }
     }
@@ -75,7 +77,7 @@ class AppUpdateViewModel(
     /** Relance l'installation d'un APK déjà téléchargé, typiquement au retour des réglages Android. */
     fun onInstallDownloaded(apk: File) {
         _userStarted.value = true
-        runCatching { install(apk) }
+        viewModelScope.launch { runCatching { installRequest.install(apk) } }
     }
 
     private fun isIdle(): Boolean {
@@ -83,12 +85,8 @@ class AppUpdateViewModel(
         return s is UpdateState.Idle || s is UpdateState.UpToDate || s is UpdateState.Error
     }
 
-    private fun install(apk: File) {
-        if (updateManager.canInstallPackages()) {
-            updateManager.installUpdate(apk)
-        } else {
-            updateManager.openInstallPermissionSettings()
-        }
+    fun resumeInstallAfterPermission() {
+        viewModelScope.launch { runCatching { installRequest.resumeAfterPermission() } }
     }
 }
 
