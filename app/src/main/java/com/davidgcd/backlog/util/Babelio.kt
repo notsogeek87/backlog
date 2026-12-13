@@ -1,10 +1,7 @@
 package com.davidgcd.backlog.util
 
-import android.net.Uri
+import java.net.URLEncoder
 
 fun babelioSearchUrl(query: String): String =
-    Uri.parse("https://www.babelio.com/recherche.php").buildUpon()
-        .appendQueryParameter("Recherche", query.trim())
-        .appendQueryParameter("item_recherche", "livres")
-        .build()
-        .toString()
+    "https://www.babelio.com/resrecherche.php?Recherche=" +
+        URLEncoder.encode(query.trim(), "UTF-8")
