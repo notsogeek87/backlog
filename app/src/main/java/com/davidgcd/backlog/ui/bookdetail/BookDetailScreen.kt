@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import com.davidgcd.backlog.ui.components.BabelioSearchDialog
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -117,13 +118,21 @@ fun BookDetailScreen(
         else -> null
     }?.let { BookImage.sized(it, 'L') }
 
+    var babelioQuery by remember { mutableStateOf<String?>(null) }
+    babelioQuery?.let { BabelioSearchDialog(it) { babelioQuery = null } }
     var openingBabelio by remember { mutableStateOf(false) }
     val openInBabelio: (Book) -> Unit = { book ->
         if (!openingBabelio) {
             openingBabelio = true
             scope.launch {
                 try {
-                    uriHandler.openUri(viewModel.babelioUrl(book))
+                    val directUrl = viewModel.directBabelioUrl(book)
+                    if (directUrl != null) {
+                        uriHandler.openUri(directUrl)
+                    } else {
+                        babelioQuery = book.canonicalIsbn13
+                            ?: listOfNotNull(book.title, book.authors.firstOrNull()).joinToString(" ")
+                    }
                 } catch (_: IllegalArgumentException) {
                     snackbarHostState.showSnackbar(context.getString(R.string.books_babelio_browser_error))
                 } finally {

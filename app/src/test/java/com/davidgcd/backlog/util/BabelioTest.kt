@@ -7,16 +7,16 @@ class BabelioTest {
     @Test
     fun opensResultsWithEncodedTitle() {
         assertEquals(
-            "https://www.babelio.com/resrecherche.php?Recherche=%C3%89t%C3%A9+%26+mer",
-            babelioSearchUrl("  Été & mer  "),
+            "Recherche=%C3%89t%C3%A9+%26+mer&recherche=",
+            babelioSearchBody("  Été & mer  ").decodeToString(),
         )
     }
 
     @Test
     fun searchesByIsbn() {
         assertEquals(
-            "https://www.babelio.com/resrecherche.php?Recherche=9782070360024",
-            babelioSearchUrl("9782070360024"),
+            "Recherche=9782070360024&recherche=",
+            babelioSearchBody("9782070360024").decodeToString(),
         )
     }
 }

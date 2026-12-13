@@ -11,7 +11,6 @@ import com.davidgcd.backlog.data.repository.toBook
 import com.davidgcd.backlog.data.share.ShareLinkService
 import com.davidgcd.backlog.data.share.toShareItem
 import com.davidgcd.backlog.util.AppLogger
-import com.davidgcd.backlog.util.babelioSearchUrl
 import com.davidgcd.backlog.model.Book
 import com.davidgcd.backlog.model.ReadStatus
 import kotlinx.coroutines.CancellationException
@@ -139,12 +138,8 @@ class BookDetailViewModel(
         }
     }
 
-    suspend fun babelioUrl(book: Book): String {
-        val isbn = book.canonicalIsbn13
-        val directUrl = isbn?.let { BabelioLookup.bookUrl(it) }
-        val search = isbn ?: listOfNotNull(book.title, book.authors.firstOrNull()).joinToString(" ")
-        return directUrl ?: babelioSearchUrl(search)
-    }
+    suspend fun directBabelioUrl(book: Book): String? =
+        book.canonicalIsbn13?.let { BabelioLookup.bookUrl(it) }
 
     fun setStatus(book: BookEntity, status: ReadStatus) {
         viewModelScope.launch { repository.setStatus(book, status) }

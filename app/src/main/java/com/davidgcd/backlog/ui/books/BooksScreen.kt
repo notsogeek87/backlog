@@ -67,7 +67,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -124,7 +123,7 @@ import com.davidgcd.backlog.util.BookImage
 import com.davidgcd.backlog.util.BookShareText
 import com.davidgcd.backlog.util.DetailLink
 import com.davidgcd.backlog.util.DetailPreview
-import com.davidgcd.backlog.util.babelioSearchUrl
+import com.davidgcd.backlog.ui.components.BabelioSearchDialog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -143,7 +142,8 @@ fun BooksScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
+    var babelioQuery by remember { mutableStateOf<String?>(null) }
+    babelioQuery?.let { BabelioSearchDialog(it) { babelioQuery = null } }
     val openLabel = stringResource(R.string.action_open)
     val undoLabel = stringResource(R.string.action_undo)
 
@@ -379,13 +379,7 @@ fun BooksScreen(
                 }
             } else if (showSearch && searchScope == SearchScope.CATALOG) {
                 if (query.isNotBlank()) {
-                    TextButton(onClick = {
-                        try {
-                            uriHandler.openUri(babelioSearchUrl(query))
-                        } catch (_: IllegalArgumentException) {
-                            snack(context.getString(R.string.books_babelio_browser_error))
-                        }
-                    }) {
+                    TextButton(onClick = { babelioQuery = query }) {
                         Text(stringResource(R.string.books_search_babelio))
                     }
                 }
