@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.davidgcd.backlog.data.csv.AutoExportFolder
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.csv.AutoExportFrequency
 import com.davidgcd.backlog.data.csv.AutoExportPreferences
 import com.davidgcd.backlog.data.csv.AutoExportScheduler
@@ -39,7 +38,6 @@ class SettingsViewModel(
     private val csvImportService: CsvImportService,
     private val autoExportPreferences: AutoExportPreferences,
     private val shareLinkService: ShareLinkService,
-    private val bookRepository: BookRepository,
 ) : ViewModel() {
     val shareOwnerName: StateFlow<String> = shareLinkService.ownerName
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
@@ -122,7 +120,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             _exportSucceeded.value = try {
                 val games = repository.allGames()
-                csvExportService.export(uri, games, bookRepository.allBooks())
+                csvExportService.export(uri, games)
                 true
             } catch (t: kotlinx.coroutines.CancellationException) {
                 throw t
@@ -212,11 +210,10 @@ class SettingsViewModelFactory(
     private val csvImportService: CsvImportService,
     private val autoExportPreferences: AutoExportPreferences,
     private val shareLinkService: ShareLinkService,
-    private val bookRepository: BookRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass == SettingsViewModel::class.java)
-        return SettingsViewModel(preferences, appContext, repository, csvExportService, csvImportService, autoExportPreferences, shareLinkService, bookRepository) as T
+        return SettingsViewModel(preferences, appContext, repository, csvExportService, csvImportService, autoExportPreferences, shareLinkService) as T
     }
 }

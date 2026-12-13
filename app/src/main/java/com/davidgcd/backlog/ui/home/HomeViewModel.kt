@@ -11,7 +11,6 @@ import com.davidgcd.backlog.data.local.gameStatus
 import com.davidgcd.backlog.data.local.readStatus
 import com.davidgcd.backlog.data.local.watchStatus
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
 import com.davidgcd.backlog.model.GameStatus
 import com.davidgcd.backlog.model.Medium
@@ -49,12 +48,11 @@ data class HomeState(
 class HomeViewModel(
     games: BacklogRepository,
     movies: MovieRepository,
-    books: BookRepository,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
-    val state: StateFlow<HomeState> = combine(games.observeBacklog(), movies.observeAll(), books.observeAll()) { g, m, b ->
-        build(g, m, b, clock())
+    val state: StateFlow<HomeState> = combine(games.observeBacklog(), movies.observeAll()) { g, m ->
+        build(g, m, emptyList(), clock())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
     companion object {
@@ -113,11 +111,10 @@ class HomeViewModel(
 class HomeViewModelFactory(
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass == HomeViewModel::class.java)
-        return HomeViewModel(games, movies, books) as T
+        return HomeViewModel(games, movies) as T
     }
 }

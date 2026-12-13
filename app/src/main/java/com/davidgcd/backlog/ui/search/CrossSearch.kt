@@ -22,15 +22,9 @@ import com.davidgcd.backlog.ui.moviedetail.LocalTmdbListsPrompt
 import com.davidgcd.backlog.model.suggestedFor
 import com.davidgcd.backlog.ui.components.AddButton
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
-import com.davidgcd.backlog.data.repository.toBook
-import com.davidgcd.backlog.model.Book
-import com.davidgcd.backlog.model.BookDuplicates
 import com.davidgcd.backlog.model.Game
 import com.davidgcd.backlog.model.MediaTitle
-import com.davidgcd.backlog.ui.books.BookHit
-import com.davidgcd.backlog.ui.books.BookHitItem
 import com.davidgcd.backlog.ui.components.GameListItem
 import com.davidgcd.backlog.ui.components.MediaType
 import com.davidgcd.backlog.ui.movies.MediaTitleListItem
@@ -54,19 +48,17 @@ import kotlinx.coroutines.launch
 data class CrossSearchResults(
     val games: List<Game> = emptyList(),
     val movies: List<MediaTitle> = emptyList(),
-    val books: List<Book> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty() && books.isEmpty()
+    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty()
 }
 
 /**
- * Searches the categories a tab does *not* own, so a query typed on any tab also finds games, films & séries
- * and books. The tab's own results stay first; these are shown below them, [PER_CATEGORY] at most each.
+ * Searches the categories a tab does *not* own, so a query typed on any tab also finds games, films & séries.
+ * The tab's own results stay first; these are shown below them, [PER_CATEGORY] at most each.
  */
 class CrossSearchViewModel(
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModel() {
 
     private val _results = MutableStateFlow(CrossSearchResults())
@@ -83,18 +75,13 @@ class CrossSearchViewModel(
         .map { list -> list.map { it.titleKey }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    private val savedBooks: StateFlow<List<Book>> = books.observeAll()
-        .map { list -> list.map { it.toBook() } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /** Results plus what's already saved, so each row can show "déjà ajouté" instead of an Add button. */
     val state: StateFlow<CrossSearchState> = combine(
-        _results, savedGameIds, savedMovieIds, savedBooks,
-    ) { results, gameIds, movieIds, saved ->
+        _results, savedGameIds, savedMovieIds,
+    ) { results, gameIds, movieIds ->
         CrossSearchState(
             games = results.games.map { it to (it.id in gameIds) },
             movies = results.movies.map { it to (it.id in movieIds) },
-            books = results.books.map { BookHit(it, BookDuplicates.find(it, saved)?.key) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CrossSearchState())
 
@@ -113,8 +100,7 @@ class CrossSearchViewModel(
                 _results.value = coroutineScope {
                     val g = async { if (primary == MediaType.GAMES) emptyList() else attempt { this@CrossSearchViewModel.games.searchGames(query).take(PER_CATEGORY) } }
                     val m = async { if (primary == MediaType.MOVIES) emptyList() else attempt { this@CrossSearchViewModel.movies.search(query).take(PER_CATEGORY) } }
-                    val b = async { if (primary == MediaType.BOOKS) emptyList() else attempt { this@CrossSearchViewModel.books.search(query).books.take(PER_CATEGORY) } }
-                    CrossSearchResults(g.await(), m.await(), b.await())
+                    CrossSearchResults(g.await(), m.await())
                 }
             } finally {
                 _isSearching.value = false
@@ -138,10 +124,6 @@ class CrossSearchViewModel(
         viewModelScope.launch { movies.add(title) }
     }
 
-    fun addBook(book: Book, onResult: (com.davidgcd.backlog.data.repository.BookAddResult) -> Unit = {}) {
-        viewModelScope.launch { onResult(books.add(book)) }
-    }
-
     companion object {
         const val DEBOUNCE_MS = 300L
         const val PER_CATEGORY = 5
@@ -151,20 +133,18 @@ class CrossSearchViewModel(
 data class CrossSearchState(
     val games: List<Pair<Game, Boolean>> = emptyList(),
     val movies: List<Pair<MediaTitle, Boolean>> = emptyList(),
-    val books: List<BookHit> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty() && books.isEmpty()
+    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty()
 }
 
 class CrossSearchViewModelFactory(
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass == CrossSearchViewModel::class.java)
-        return CrossSearchViewModel(games, movies, books) as T
+        return CrossSearchViewModel(games, movies) as T
     }
 }
 
@@ -173,10 +153,9 @@ class CrossSearch(
     val viewModel: CrossSearchViewModel,
     val onGameClick: (Long) -> Unit,
     val onMovieClick: (String) -> Unit,
-    val onBookClick: (String) -> Unit,
 )
 
-/** Appends one section per non-tab category (films & séries, games, books) that has hits. */
+/** Appends one section per non-tab category (films & séries, games) that has hits. */
 fun LazyListScope.crossSearchItems(
     state: CrossSearchState,
     primary: MediaType,
@@ -222,17 +201,6 @@ fun LazyListScope.crossSearchItems(
                         )
                     }
                 },
-            )
-        }
-    }
-    if (primary != MediaType.BOOKS && state.books.isNotEmpty()) {
-        item(key = "cross-books-header") { SectionTitle(R.string.tab_books) }
-        items(state.books.size, key = { "cross-book-${state.books[it].book.key}" }) { i ->
-            val hit = state.books[i]
-            BookHitItem(
-                hit = hit,
-                onAdd = { vm.addBook(hit.book); onAdded(hit.book.title) },
-                onClick = { crossSearch.onBookClick(hit.savedKey ?: hit.book.key) },
             )
         }
     }

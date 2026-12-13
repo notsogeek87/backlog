@@ -48,7 +48,7 @@ import com.davidgcd.backlog.R
 import com.davidgcd.backlog.ui.theme.Glass
 
 /*
- * Pièces communes aux trois bibliothèques (jeux, films & séries, livres) : champ de recherche, choix
+ * Pièces communes aux deux bibliothèques (jeux, films & séries) : champ de recherche, choix
  * « Ma liste / Catalogue », état vide, chips de filtres actifs, en-tête de section, menu « ⋮ ». Les trois
  * écrans les assemblent au lieu de les recopier.
  */

@@ -5,7 +5,6 @@ import com.davidgcd.backlog.config.Backend
 import com.davidgcd.backlog.config.Secrets
 import com.davidgcd.backlog.data.csv.CsvExportService
 import com.davidgcd.backlog.data.csv.CsvImportService
-import com.davidgcd.backlog.data.googlebooks.GoogleBooksService
 import com.davidgcd.backlog.data.library.DataStoreLibraryAccountStore
 import com.davidgcd.backlog.data.library.LibraryAccountStore
 import com.davidgcd.backlog.data.library.LibraryProviders
@@ -17,7 +16,6 @@ import com.davidgcd.backlog.data.library.steam.SteamAuthService
 import com.davidgcd.backlog.data.library.steam.SteamLibraryProvider
 import com.davidgcd.backlog.data.local.AppDatabase
 import com.davidgcd.backlog.data.local.GameSourceDao
-import com.davidgcd.backlog.data.openlibrary.OpenLibraryService
 import com.davidgcd.backlog.data.remote.DebugLogInterceptor
 import com.davidgcd.backlog.data.remote.IgdbApi
 import com.davidgcd.backlog.data.remote.IgdbAuthInterceptor
@@ -31,7 +29,6 @@ import com.davidgcd.backlog.data.remote.SteamOpenIdApi
 import com.davidgcd.backlog.data.remote.SteamPriceService
 import com.davidgcd.backlog.data.remote.SteamWebApi
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.IgdbService
 import com.davidgcd.backlog.data.repository.MetacriticService
 import com.davidgcd.backlog.data.repository.MovieRepository
@@ -174,18 +171,11 @@ class AppContainer(private val context: Context) {
     val movieRepository: MovieRepository by lazy { MovieRepository(database.movieDao(), tmdbClient, FileTmdbListsIndexStore(context.filesDir)) }
     val tmdbSyncService: TmdbSyncService by lazy { TmdbSyncService(tmdbClient, database.movieDao(), libraryAccountStore) }
 
-    // --- Livres (Open Library, Google Books en secours ; aucune clé) ---------------------------------------------
-
-    val bookRepository: BookRepository by lazy {
-        val client = http(15)
-        BookRepository(database.bookDao(), OpenLibraryService(client), GoogleBooksService(client))
-    }
-
     // --- Partage, CSV ---------------------------------------------------------------------------------------
 
     val shareLinkService: ShareLinkService by lazy { ShareLinkService(context, http(12)) }
     val csvExportService: CsvExportService by lazy { CsvExportService(context) }
-    val csvImportService: CsvImportService by lazy { CsvImportService(context, repository, bookRepository) }
+    val csvImportService: CsvImportService by lazy { CsvImportService(context, repository) }
 }
 
 private class RapidApiHeadersInterceptor : Interceptor {

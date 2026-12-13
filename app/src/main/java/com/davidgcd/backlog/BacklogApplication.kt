@@ -28,7 +28,6 @@ class BacklogApplication : Application() {
     val shareLinkService get() = container.shareLinkService
     val movieRepository get() = container.movieRepository
     val tmdbSyncService get() = container.tmdbSyncService
-    val bookRepository get() = container.bookRepository
 
     /** Prix Steam des jeux souhaités, pour l'alerte « promo ». */
     val steamPriceService get() = container.steamPriceService

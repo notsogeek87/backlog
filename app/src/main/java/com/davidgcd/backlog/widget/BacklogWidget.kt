@@ -46,7 +46,7 @@ class BacklogWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as BacklogApplication
         val state = withContext(Dispatchers.IO) {
-            HomeViewModel.build(app.repository.allGames(), app.movieRepository.allMovies(), app.bookRepository.allBooks(), System.currentTimeMillis())
+            HomeViewModel.build(app.repository.allGames(), app.movieRepository.allMovies(), emptyList(), System.currentTimeMillis())
         }
         provideContent { WidgetContent(context, state) }
     }

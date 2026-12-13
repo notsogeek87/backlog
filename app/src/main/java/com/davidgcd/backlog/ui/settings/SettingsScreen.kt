@@ -224,7 +224,7 @@ fun SettingsScreen(
             ) {
                 GlassButton(
                     text = stringResource(R.string.settings_export_csv),
-                    onClick = { exportLauncher.launch("backlog.csv") },
+                    onClick = { exportLauncher.launch("backlog-jeux.csv") },
                     modifier = Modifier.weight(1f),
                 )
                 GlassButton(

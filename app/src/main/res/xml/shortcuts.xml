@@ -26,18 +26,6 @@
             android:targetPackage="com.davidgcd.backlog" />
     </shortcut>
     <shortcut
-        android:shortcutId="add_book"
-        android:enabled="true"
-        android:icon="@drawable/ic_shortcut_add"
-        android:shortcutShortLabel="@string/shortcut_add_book"
-        android:shortcutLongLabel="@string/shortcut_add_book_long">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:data="backlog://action/add/books"
-            android:targetClass="com.davidgcd.backlog.MainActivity"
-            android:targetPackage="com.davidgcd.backlog" />
-    </shortcut>
-    <shortcut
         android:shortcutId="recap"
         android:enabled="true"
         android:icon="@drawable/ic_shortcut_recap"

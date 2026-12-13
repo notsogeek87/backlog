@@ -11,7 +11,6 @@
     <string name="share_open_in_app">Ouvre cette fiche dans l\'app Backlog pour l\'ajouter à ta liste :</string>
     <string name="share_see_game">Voir la fiche du jeu sur IGDB :</string>
     <string name="share_see_movie">Voir la fiche sur TMDB :</string>
-    <string name="share_see_book">Voir la fiche du livre :</string>
     <string name="share_game_chooser">Partager ce jeu avec…</string>
     <string name="action_share_movie">Partager ce titre</string>
     <string name="share_movie_chooser">Partager ce titre avec…</string>
@@ -19,16 +18,15 @@
     <string name="share_backlog_ranking">Mon classement</string>
     <string name="share_backlog_chooser">Partager mon backlog avec…</string>
     <plurals name="share_backlog_header">
-        <item quantity="one">Mon backlog (%1$d jeu)</item>
-        <item quantity="other">Mon backlog (%1$d jeux)</item>
+        <item quantity="one">Mon backlog-jeux (%1$d jeu)</item>
+        <item quantity="other">Mon backlog-jeux (%1$d jeux)</item>
     </plurals>
     <string name="share_scope_title">Que veux-tu partager ?</string>
     <string name="share_scope_library">Ma librairie</string>
-    <string name="share_scope_library_hint">Un seul lien, avec un onglet par typologie : jeux, films &amp; séries, livres</string>
+    <string name="share_scope_library_hint">Un seul lien, avec un onglet par typologie : jeux, films &amp; séries</string>
     <string name="share_scope_tab">Uniquement cet onglet</string>
     <string name="share_scope_tab_games_hint">Seulement ma liste de jeux</string>
     <string name="share_scope_tab_movies_hint">Seulement ma liste de films &amp; séries</string>
-    <string name="share_scope_tab_books_hint">Seulement ma liste de livres</string>
     <string name="share_scope_cancel">Annuler</string>
     <string name="share_library_header">Ma librairie</string>
     <string name="share_library_chooser">Partager ma librairie avec…</string>
@@ -39,7 +37,7 @@
     <string name="action_sort">Trier</string>
     <string name="action_filter">Filtrer</string>
     <string name="search_recent">Recherches récentes</string>
-    <string name="search_placeholder">Jeu, film, série ou livre…</string>
+    <string name="search_placeholder">Jeu, film ou série…</string>
     <string name="search_also_in">Aussi dans %1$s</string>
     <string name="search_no_results">Aucun résultat</string>
     <string name="filter_show_archived">Afficher les archivés</string>
@@ -123,7 +121,7 @@
     <string name="settings_section_data">Données</string>
     <string name="settings_export_csv">Exporter en CSV</string>
     <string name="settings_auto_export_title">Export automatique</string>
-    <string name="settings_auto_export_subtitle">Enregistrer régulièrement backlog.csv (jeux et livres) dans un dossier de l\'appareil</string>
+    <string name="settings_auto_export_subtitle">Enregistrer régulièrement backlog-jeux.csv (jeux) dans un dossier de l\'appareil</string>
     <string name="settings_auto_export_folder">Dossier</string>
     <string name="settings_auto_export_folder_unavailable">Dossier inaccessible — choisis-en un autre</string>
     <string name="settings_auto_export_frequency">Fréquence</string>
@@ -290,39 +288,7 @@
     <string name="library_error_account_not_found">Ce compte Steam est introuvable.</string>
     <string name="library_error_rate_limited">Trop de requêtes. Patientez une minute puis réessayez.</string>
     <string name="library_error_unknown">Une erreur est survenue. Réessayez.</string>
-    <!-- Livres (Open Library, Google Books en secours) -->
-    <string name="tab_books">Livres</string>
-    <string name="media_books">Livres</string>
-    <string name="book_chart_trending">Tendances</string>
-    <string name="book_chart_science_fiction">Science-fiction</string>
-    <string name="book_chart_fantasy">Fantasy</string>
-    <string name="book_chart_mystery">Policier</string>
-    <string name="book_chart_romance">Romance</string>
-    <string name="book_chart_classics">Classiques</string>
-    <string name="book_discover_error">Impossible de charger les listes de livres. Vérifie ta connexion et réessaie.</string>
-    <string name="books_title">Livres</string>
-    <string name="books_search_placeholder">Livre, auteur, ISBN, film ou jeu…</string>
-    <string name="books_search_error_network">Impossible de joindre le catalogue de livres. Vérifie ta connexion et réessaie.</string>
-    <string name="books_search_error_server">Le catalogue de livres ne répond pas pour le moment. Réessaie dans un instant.</string>
-    <string name="books_search_error_unknown">La recherche a échoué. Réessaie.</string>
-    <string name="books_search_none">Aucun livre trouvé.</string>
-    <string name="books_search_none_hint">Essaie avec le titre ou le nom de l\'auteur.</string>
-    <string name="books_search_more">Voir plus de résultats</string>
-    <string name="books_search_fallback_note">Résultats fournis par Google Books.</string>
-    <string name="books_empty">Ta bibliothèque de livres est vide. Recherche un titre, un auteur ou un ISBN pour ajouter ton premier livre.</string>
-    <string name="books_empty_cta">Rechercher un livre</string>
-    <string name="books_filtered_empty">Aucun livre ne correspond aux filtres.</string>
-    <string name="section_my_books">Mes livres</string>
-    <string name="books_already_saved">Déjà dans ton backlog</string>
-    <string name="books_abandoned_count">Abandonnés : %1$d</string>
-    <string name="book_already_in_backlog">Ce livre est déjà dans ton backlog.</string>
     <string name="action_open">Ouvrir</string>
-    <string name="snackbar_book_added">%1$s ajouté à tes livres</string>
-    <string name="action_add_to_books">Ajouter au backlog</string>
-    <string name="action_remove_from_books">Retirer de mes livres</string>
-    <string name="remove_book_confirm_message">« %1$s » sera retiré de ta liste de livres.</string>
-    <string name="action_open_open_library">Ouvrir sur Open Library</string>
-    <string name="action_open_google_books">Ouvrir sur Google Books</string>
     <string name="read_status_to_read">À lire</string>
     <string name="read_status_reading">En cours</string>
     <string name="read_status_read">Lu</string>
@@ -331,47 +297,15 @@
     <string name="read_stat_reading">En cours</string>
     <string name="read_stat_read">Lus</string>
     <string name="read_stat_abandoned">Abandonnés</string>
-    <string name="book_start_reading">Commencer la lecture</string>
-    <string name="book_mark_read">Marquer comme lu</string>
-    <string name="book_resume_reading">Reprendre la lecture</string>
-    <string name="book_favorite_label">Favori</string>
-    <string name="book_favorite_add">Ajouter aux favoris</string>
-    <string name="book_favorite_remove">Retirer des favoris</string>
-    <string name="book_rate_stars">%1$d sur 5</string>
-    <string name="book_not_found">Livre introuvable</string>
-    <string name="book_description_title">Description</string>
-    <string name="book_info_title">Informations</string>
-    <string name="book_info_author">Auteur</string>
-    <string name="book_info_authors">Auteurs</string>
-    <string name="book_info_published">Publication</string>
-    <string name="book_info_publisher">Éditeur</string>
-    <string name="book_info_pages">Pages</string>
-    <string name="book_info_isbn">ISBN</string>
-    <string name="book_info_languages">Langue</string>
-    <string name="book_info_genres">Genres</string>
-    <string name="book_editions_title">Autres éditions</string>
-    <string name="book_editions_hint">Chaque édition s\'ajoute séparément à ta liste.</string>
-    <string name="book_edition_pages">%1$d p.</string>
-    <string name="action_share_books">Partager mes livres</string>
-    <string name="action_share_book">Partager ce livre</string>
-    <string name="share_books_chooser">Partager mes livres avec…</string>
-    <string name="share_book_chooser">Partager ce livre avec…</string>
-    <string name="share_books_ratings">Mes notes</string>
-    <plurals name="share_books_header">
-        <item quantity="one">Ma liste de livres (%1$d livre)</item>
-        <item quantity="other">Ma liste de livres (%1$d livres)</item>
-    </plurals>
     <string name="filter_favorites">Favoris</string>
     <string name="sort_title">Titre (A-Z)</string>
-    <string name="sort_author">Auteur</string>
-    <string name="sort_published_year">Année de publication</string>
     <!-- Films & séries (TMDB) -->
     <string name="tab_games">Jeux</string>
     <string name="tab_movies">Films/séries</string>
     <string name="media_games">Jeux</string>
     <string name="media_movies">Films &amp; séries</string>
     <string name="movies_title">Films &amp; séries</string>
-    <string name="movies_search_placeholder">Film, série, jeu ou livre…</string>
+    <string name="movies_search_placeholder">Film, série ou jeu…</string>
     <string name="movies_search_error_tmdb">TMDB ne répond pas pour le moment. Réessaie dans un instant.</string>
     <string name="movies_empty">Ta liste est vide. Recherche un film ou une série, ou importe ta watchlist TMDB.</string>
     <string name="movies_empty_cta">Rechercher</string>
@@ -550,14 +484,13 @@
 
     <!-- Classement multi-médias -->
     <string name="ranking_empty_movies">Ajoute des films ou des séries à ta liste pour les classer.</string>
-    <string name="ranking_empty_books">Ajoute des livres à ta bibliothèque pour les classer.</string>
     <string name="ranking_drag_handle">Déplacer</string>
     <string name="ranking_place_at">Placer à la position…</string>
     <string name="ranking_place_at_hint">Position (1 à %1$d)</string>
 
     <!-- Accueil « Aujourd'hui » -->
     <string name="home_title">Aujourd\'hui</string>
-    <string name="home_empty">Ta bibliothèque est vide. Ajoute un jeu, un film ou un livre pour commencer.</string>
+    <string name="home_empty">Ta bibliothèque est vide. Ajoute un jeu, un film ou une série pour commencer.</string>
     <string name="home_empty_cta">Ajouter quelque chose</string>
     <string name="home_continue">À continuer</string>
     <string name="home_upcoming">Sorties à venir</string>
@@ -575,7 +508,7 @@
     <string name="review_card_subtitle">Repasse ce que tu as déjà vu, de la plus ancienne note à la plus récente.</string>
     <string name="review_title">Réviser mes notes</string>
     <string name="review_progress">%1$d sur %2$d</string>
-    <string name="review_empty">Rien à réviser pour l\'instant : aucun jeu de ta bibliothèque, film vu ou livre lu.</string>
+    <string name="review_empty">Rien à réviser pour l\'instant : aucun jeu de ta bibliothèque, film ou série vus.</string>
     <string name="review_never_rated">Pas encore noté</string>
     <string name="review_rated_unknown_date">Note actuelle : %1$d/%2$d · date inconnue</string>
     <string name="review_rated_on">Note actuelle : %1$d/%2$d · mise le %3$s</string>
@@ -593,7 +526,7 @@
     <string name="home_summary_recent">Ajoutés récemment</string>
 
     <!-- Mon année -->
-    <string name="recap_empty">Rien à raconter pour %1$d pour l\'instant : termine ou ajoute un jeu, un film ou un livre.</string>
+    <string name="recap_empty">Rien à raconter pour %1$d pour l\'instant : termine ou ajoute un jeu, un film ou une série.</string>
     <string name="recap_card_year">MON ANNÉE %1$d</string>
     <string name="recap_finished_label">terminés cette année</string>
     <string name="recap_games">Jeux</string>
@@ -606,7 +539,7 @@
     <string name="recap_share_text">Partager en texte</string>
     <string name="recap_share_chooser">Partager mon année avec…</string>
     <string name="recap_share_header">Mon année %1$d sur Backlog</string>
-    <string name="recap_share_line">%1$d jeux terminés, %2$d films &amp; séries vus, %3$d livres lus.</string>
+    <string name="recap_share_line">%1$d jeux terminés, %2$d films &amp; séries vus.</string>
 
     <!-- Fiches détail -->
     <string name="action_add_to_wishlist">Ajouter à mes souhaits</string>
@@ -653,13 +586,11 @@
     <string name="widget_label">Backlog : en cours</string>
     <string name="widget_description">Ce que tu as en cours et la prochaine sortie.</string>
     <string name="widget_next_release">Prochaine sortie</string>
-    <string name="widget_empty">Rien en cours. Ouvre l\'app pour ajouter un jeu, un film ou un livre.</string>
+    <string name="widget_empty">Rien en cours. Ouvre l\'app pour ajouter un jeu, un film ou une série.</string>
     <string name="shortcut_add_game">Ajouter un jeu</string>
     <string name="shortcut_add_game_long">Ajouter un jeu à ma liste</string>
     <string name="shortcut_add_movie">Ajouter un film</string>
     <string name="shortcut_add_movie_long">Ajouter un film ou une série</string>
-    <string name="shortcut_add_book">Ajouter un livre</string>
-    <string name="shortcut_add_book_long">Ajouter un livre à ma bibliothèque</string>
     <string name="shortcut_recap">Mon année</string>
     <string name="shortcut_recap_long">Voir mon année</string>
 
@@ -671,8 +602,4 @@
         <item quantity="one">%1$d page lue</item>
         <item quantity="other">%1$d pages lues</item>
     </plurals>
-    <string name="action_opening_babelio">Recherche de la fiche Babelio…</string>
-    <string name="action_open_babelio">Ouvrir dans Babelio</string>
-    <string name="books_search_babelio">Rechercher sur Babelio</string>
-    <string name="books_babelio_browser_error">Impossible d’ouvrir le navigateur</string>
 </resources>

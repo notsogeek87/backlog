@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.davidgcd.backlog.R
 import com.davidgcd.backlog.model.Medium
 import com.davidgcd.backlog.model.ReviewItem
-import com.davidgcd.backlog.ui.components.BookCover
 import com.davidgcd.backlog.ui.components.GameCover
 import com.davidgcd.backlog.ui.components.GlassButton
 import com.davidgcd.backlog.ui.components.GlassCard
@@ -46,7 +45,6 @@ import com.davidgcd.backlog.ui.components.GlassPill
 import com.davidgcd.backlog.ui.components.GradientButton
 import com.davidgcd.backlog.ui.components.glassTopAppBarColors
 import com.davidgcd.backlog.ui.theme.Glass
-import com.davidgcd.backlog.util.BookImage
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -122,29 +120,13 @@ private fun ReviewCard(item: ReviewItem, onRate: (Int) -> Unit, onSkip: () -> Un
             when (item.medium) {
                 Medium.GAME -> GameCover(item.coverImageId, width = 160.dp)
                 Medium.MOVIE -> GameCover(null, width = 160.dp, imageUrl = item.coverUrl)
-                Medium.BOOK -> BookCover(url = BookImage.sized(item.coverUrl, 'M'), title = item.title, modifier = Modifier.width(140.dp))
+                Medium.BOOK -> Unit
             }
             Text(item.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             item.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Glass.TextMuted) }
             Text(ratedLabel(item), style = MaterialTheme.typography.bodySmall, color = Glass.TextMuted, textAlign = TextAlign.Center)
-            if (item.medium == Medium.BOOK) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    (1..item.maxRating).forEach { n ->
-                        IconButton(onClick = { onRate(n) }, modifier = Modifier.size(44.dp)) {
-                            val filled = n <= (item.rating ?: 0)
-                            Icon(
-                                if (filled) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                contentDescription = stringResource(R.string.book_rate_stars, n),
-                                tint = if (filled) Glass.Amber else Glass.TextMuted,
-                                modifier = Modifier.size(32.dp),
-                            )
-                        }
-                    }
-                }
-            } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (1..item.maxRating).forEach { n -> GlassPill(text = "$n", selected = item.rating == n, onClick = { onRate(n) }) }
-                }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                (1..item.maxRating).forEach { n -> GlassPill(text = "$n", selected = item.rating == n, onClick = { onRate(n) }) }
             }
         }
     }

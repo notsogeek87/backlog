@@ -59,7 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.davidgcd.backlog.R
-import com.davidgcd.backlog.ui.components.BookCover
 import com.davidgcd.backlog.ui.components.GameCover
 import com.davidgcd.backlog.ui.components.GlassCard
 import com.davidgcd.backlog.ui.components.LibraryEmptyState
@@ -67,7 +66,6 @@ import com.davidgcd.backlog.ui.components.MediaType
 import com.davidgcd.backlog.ui.components.GlassPill
 import com.davidgcd.backlog.ui.components.glassTopAppBarColors
 import com.davidgcd.backlog.ui.theme.Glass
-import com.davidgcd.backlog.util.BookImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -112,14 +110,12 @@ fun RankingScreen(
                         when (media) {
                             MediaType.GAMES -> R.string.ranking_empty
                             MediaType.MOVIES -> R.string.ranking_empty_movies
-                            MediaType.BOOKS -> R.string.ranking_empty_books
                         },
                     ),
                     actionLabel = stringResource(
                         when (media) {
                             MediaType.GAMES -> R.string.backlog_empty_cta
                             MediaType.MOVIES -> R.string.movies_empty_cta
-                            MediaType.BOOKS -> R.string.books_empty_cta
                         },
                     ),
                     onAction = { onAddItems(media) },
@@ -290,11 +286,7 @@ private fun RankRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (item.isBook) {
-                    BookCover(url = BookImage.sized(item.coverUrl, 'M'), title = item.title, modifier = Modifier.width(44.dp))
-                } else {
-                    GameCover(item.coverImageId, width = 48.dp, imageUrl = item.coverUrl)
-                }
+                GameCover(item.coverImageId, width = 48.dp, imageUrl = item.coverUrl)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Glass.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     item.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Glass.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }

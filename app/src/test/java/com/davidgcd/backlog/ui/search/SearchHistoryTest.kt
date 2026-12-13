@@ -38,14 +38,14 @@ class SearchHistoryTest {
 
     @Test
     fun retainsOnlyTheTenMostRecentQueries() {
-        val history = SearchHistory(context, MediaType.BOOKS)
+        val history = SearchHistory(context, MediaType.MOVIES)
         for (number in 1..12) {
-            history.record("Livre $number", SearchScope.CATALOG)
+            history.record("Film $number", SearchScope.CATALOG)
         }
 
         assertEquals(
-            (12 downTo 3).map { RecentSearch("Livre $it", SearchScope.CATALOG) },
-            SearchHistory(context, MediaType.BOOKS).entries,
+            (12 downTo 3).map { RecentSearch("Film $it", SearchScope.CATALOG) },
+            SearchHistory(context, MediaType.MOVIES).entries,
         )
     }
 }

@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
             intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true -> {
                 when (val target = SharedText.parse(intent.getStringExtra(Intent.EXTRA_TEXT), intent.getStringExtra(Intent.EXTRA_SUBJECT))) {
                     is SharedTarget.Detail -> pendingLink = target.link
-                    is SharedTarget.Search -> pendingAction = AppAction.Search(target.medium.toMediaType(), target.query)
+                    is SharedTarget.Search -> if (target.medium != Medium.BOOK) pendingAction = AppAction.Search(target.medium.toMediaType(), target.query)
                     null -> Unit
                 }
             }
@@ -84,10 +84,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun actionFrom(segments: List<String>): AppAction? = when (segments.firstOrNull()) {
-        "add" -> AppAction.Search(
+        "add" -> if (segments.getOrNull(1) == "books") null else AppAction.Search(
             when (segments.getOrNull(1)) {
                 "movies" -> MediaType.MOVIES
-                "books" -> MediaType.BOOKS
                 else -> MediaType.GAMES
             },
             null,
@@ -99,7 +98,6 @@ class MainActivity : ComponentActivity() {
 
     private fun Medium?.toMediaType(): MediaType = when (this) {
         Medium.MOVIE -> MediaType.MOVIES
-        Medium.BOOK -> MediaType.BOOKS
         else -> MediaType.GAMES
     }
 
@@ -162,7 +160,6 @@ class MainActivity : ComponentActivity() {
                         shareLinkService = app.shareLinkService,
                         movieRepository = app.movieRepository,
                         tmdbSyncService = app.tmdbSyncService,
-                        bookRepository = app.bookRepository,
                         wishlistSyncService = app.wishlistSyncService,
                         updateViewModel = updateViewModel,
                         uiPreferences = uiPreferences,

@@ -33,7 +33,7 @@ class AutoExportWorker(
             } else {
                 withContext(Dispatchers.IO) {
                     // CSV généré en mémoire d'abord : s'il échoue, le fichier précédent reste intact.
-                    val csv = app.csvExportService.render(app.repository.allGames(), app.bookRepository.allBooks())
+                    val csv = app.csvExportService.render(app.repository.allGames())
                     val plan = AutoExportFolder.plan(AutoExportFolder.listExports(applicationContext, folder))
                     app.csvExportService.write(AutoExportFolder.targetUri(applicationContext, folder, plan), csv)
                     // Doublons supprimés seulement après une écriture réussie.

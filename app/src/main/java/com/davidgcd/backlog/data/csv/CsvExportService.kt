@@ -2,23 +2,20 @@ package com.davidgcd.backlog.data.csv
 
 import android.content.Context
 import android.net.Uri
-import com.davidgcd.backlog.data.local.BookEntity
 import com.davidgcd.backlog.data.local.GameEntity
 import com.davidgcd.backlog.data.local.GameJsonCache
 
 class CsvExportService(private val context: Context) {
 
-    /** One file for the whole library: a `type` column (GAME / BOOK) tells the rows apart, see [BookCsv]. */
-    fun export(uri: Uri, games: List<GameEntity>, books: List<BookEntity> = emptyList()) {
-        write(uri, render(games, books))
+    fun export(uri: Uri, games: List<GameEntity>) {
+        write(uri, render(games))
     }
 
     /** Le CSV complet en mémoire : une erreur de génération survient avant que le fichier cible ne soit touché. */
-    fun render(games: List<GameEntity>, books: List<BookEntity> = emptyList()): ByteArray {
+    fun render(games: List<GameEntity>): ByteArray {
         val csv = StringBuilder()
-        csv.appendLine(CsvFormat.writeRow(BookCsv.HEADER))
-        games.forEach { game -> csv.appendLine(CsvFormat.writeRow(gameRow(game))) }
-        books.forEach { book -> csv.appendLine(CsvFormat.writeRow(BookCsv.row(book))) }
+        csv.appendLine(CsvFormat.writeRow(CsvColumn.EXPORT_ORDER.map { it.header }))
+        games.forEach { game -> csv.appendLine(CsvFormat.writeRow(row(game))) }
         return csv.toString().toByteArray(Charsets.UTF_8)
     }
 
@@ -28,10 +25,6 @@ class CsvExportService(private val context: Context) {
             ?: throw java.io.IOException("Impossible d'ouvrir $uri en écriture")
         output.use { it.write(content) }
     }
-
-    /** The games' columns exactly as before, behind the `type` column and followed by the books' (empty) ones. */
-    private fun gameRow(game: GameEntity): List<String> =
-        listOf(BookCsv.GAME_TYPE) + row(game) + BookCsv.EXTRA_COLUMNS.map { "" }
 
     private fun row(game: GameEntity): List<String> = CsvColumn.EXPORT_ORDER.map { column ->
         when (column) {

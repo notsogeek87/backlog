@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.davidgcd.backlog.R
 import com.davidgcd.backlog.model.Medium
-import com.davidgcd.backlog.ui.components.BookCover
 import com.davidgcd.backlog.ui.components.GameCover
 import com.davidgcd.backlog.ui.components.GlassBadge
 import com.davidgcd.backlog.ui.components.GlassCard
@@ -71,7 +70,6 @@ import com.davidgcd.backlog.ui.components.SectionHeader
 import com.davidgcd.backlog.ui.components.glassTopAppBarColors
 import com.davidgcd.backlog.ui.prefs.LocalUiPreferences
 import com.davidgcd.backlog.ui.theme.Glass
-import com.davidgcd.backlog.util.BookImage
 import com.davidgcd.backlog.util.ReleaseDateFormatting
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -213,7 +211,7 @@ private fun ItemCover(medium: Medium, imageId: String?, url: String?, title: Str
     when (medium) {
         Medium.GAME -> GameCover(imageId, width = width, contentDescription = description)
         Medium.MOVIE -> GameCover(null, width = width, imageUrl = url, contentDescription = description)
-        Medium.BOOK -> BookCover(url = BookImage.sized(url, 'M'), title = title, modifier = Modifier.width(width))
+        Medium.BOOK -> Unit
     }
 }
 

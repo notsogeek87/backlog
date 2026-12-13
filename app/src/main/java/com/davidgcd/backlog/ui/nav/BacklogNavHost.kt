@@ -74,17 +74,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.davidgcd.backlog.data.csv.CsvExportService
 import com.davidgcd.backlog.data.tmdb.TmdbSyncService
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
-import com.davidgcd.backlog.ui.bookdetail.BookDetailScreen
-import com.davidgcd.backlog.ui.bookdetail.BookDetailViewModel
-import com.davidgcd.backlog.ui.bookdetail.BookDetailViewModelFactory
-import com.davidgcd.backlog.ui.books.BookDiscoverScreen
-import com.davidgcd.backlog.ui.books.BookDiscoverViewModel
-import com.davidgcd.backlog.ui.books.BookDiscoverViewModelFactory
-import com.davidgcd.backlog.ui.books.BooksScreen
-import com.davidgcd.backlog.ui.books.BooksViewModel
-import com.davidgcd.backlog.ui.books.BooksViewModelFactory
 import com.davidgcd.backlog.ui.components.MediaSwitch
 import com.davidgcd.backlog.ui.components.MediaType
 import com.davidgcd.backlog.ui.moviedetail.MovieDetailScreen
@@ -169,8 +159,6 @@ private object Routes {
     fun movieDetail(titleKey: String) = "movie/$titleKey"
     const val PERSON = "person/{personId}?director={director}"
     fun person(personId: Long, director: Boolean) = "person/$personId?director=$director"
-    const val BOOK_DETAIL = "book/{bookKey}"
-    fun bookDetail(bookKey: String) = "book/$bookKey"
     const val TMDB_LOGIN = "platforms/tmdb/login"
     const val TMDB_IMPORT = "platforms/tmdb/import"
     const val WELCOME = "welcome/platforms"
@@ -193,7 +181,7 @@ private val topLevelDestinations = listOf(
 /**
  * The app's one NavHost. Four top-level surfaces (Accueil, Bibliothèque, Découvrir, Réglages) share one back stack
  * with per-tab saved state; detail screens, the ranking and « Mon année » are pushed on top. The Library hosts the
- * games / films & séries / books lists behind one media switch.
+ * games / films & séries lists behind one media switch.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -212,7 +200,6 @@ fun BacklogNavHost(
     shareLinkService: ShareLinkService,
     movieRepository: MovieRepository,
     tmdbSyncService: TmdbSyncService,
-    bookRepository: BookRepository,
     updateViewModel: AppUpdateViewModel,
     uiPreferences: UiPreferences,
     welcomeStore: WelcomeStore? = null,
@@ -247,33 +234,32 @@ fun BacklogNavHost(
             onOpenGameHandled()
         }
     }
-    // A link shared by a contact asks for a game / film / book detail page; open it once, then clear the request.
+    // A link shared by a contact asks for a game / film detail page; open it once, then clear the request.
     LaunchedEffect(openLink) {
         if (openLink != null) {
             val route = when (openLink) {
                 is DetailLink.Game -> Routes.gameDetail(openLink.igdbId)
                 is DetailLink.Movie -> Routes.movieDetail(openLink.titleKey)
-                is DetailLink.Book -> Routes.bookDetail(openLink.bookKey)
+                is DetailLink.Book -> null
             }
-            navController.navigate(route) { launchSingleTop = true }
+            if (route != null) navController.navigate(route) { launchSingleTop = true }
             onOpenLinkHandled()
         }
     }
-    val librarySharer = remember(repository, movieRepository, bookRepository, shareLinkService) {
-        LibrarySharer(repository, movieRepository, bookRepository, shareLinkService)
+    val librarySharer = remember(repository, movieRepository, shareLinkService) {
+        LibrarySharer(repository, movieRepository, shareLinkService)
     }
-    // Library and Discover share the media being browsed (games / films & séries / books); it survives rotation and tab switches.
+    // Library and Discover share the media being browsed (games / films & séries); it survives rotation and tab switches.
     var libraryMedia by rememberSaveable { mutableStateOf(MediaType.MOVIES) }
     // A search asked from outside a list (home, app shortcut, shared text); the list of that media consumes it once.
     var searchRequest by remember { mutableStateOf<SearchRequest?>(null) }
     val searchCarry = remember { SearchCarry() }
-    // One shared search for the other categories: typing on any tab also finds games, films & séries and books.
-    val crossSearchViewModel: CrossSearchViewModel = viewModel(factory = CrossSearchViewModelFactory(repository, movieRepository, bookRepository))
+    // One shared search for the other categories: typing on any tab also finds games, films & séries.
+    val crossSearchViewModel: CrossSearchViewModel = viewModel(factory = CrossSearchViewModelFactory(repository, movieRepository))
     val crossSearch = CrossSearch(
         viewModel = crossSearchViewModel,
         onGameClick = { gameId -> navController.navigate(Routes.gameDetail(gameId)) },
         onMovieClick = { titleKey -> navController.navigate(Routes.movieDetail(titleKey)) },
-        onBookClick = { bookKey -> navController.navigate(Routes.bookDetail(bookKey)) },
     )
     val tmdbAccount by libraryAccountStore.observe(LibraryProviders.TMDB).collectAsState(initial = null)
     val navEntry by navController.currentBackStackEntryAsState()
@@ -300,7 +286,7 @@ fun BacklogNavHost(
         when (medium) {
             Medium.GAME -> key.toLongOrNull()?.let { navController.navigate(Routes.gameDetail(it)) }
             Medium.MOVIE -> navController.navigate(Routes.movieDetail(key))
-            Medium.BOOK -> navController.navigate(Routes.bookDetail(key))
+            Medium.BOOK -> Unit
         }
     }
     // App shortcuts, the widget and shared text ask for a screen; handle once, then clear the request.
@@ -378,7 +364,7 @@ fun BacklogNavHost(
             LaunchedEffect(welcomeStore) {
                 if (welcomeStore?.takeFirstLaunch() == true) navController.navigate(Routes.WELCOME) { launchSingleTop = true }
             }
-            val viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(repository, movieRepository, bookRepository))
+            val viewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(repository, movieRepository))
             val historyViewModel: NotificationHistoryViewModel = viewModel(factory = NotificationHistoryViewModelFactory(notificationHistoryStore))
             val history by historyViewModel.state.collectAsState()
             HomeScreen(
@@ -426,18 +412,6 @@ fun BacklogNavHost(
                         searchCarry = searchCarry,
                     )
                 }
-                MediaType.BOOKS -> {
-                    val viewModel: BooksViewModel = viewModel(factory = BooksViewModelFactory(bookRepository, shareLinkService, librarySharer))
-                    BooksScreen(
-                        viewModel = viewModel,
-                        onBookClick = { bookKey -> navController.navigate(Routes.bookDetail(bookKey)) },
-                        crossSearch = crossSearch,
-                        mediaSwitch = mediaSwitch,
-                        searchRequest = searchRequest,
-                        onSearchRequestHandled = { searchRequest = null },
-                        searchCarry = searchCarry,
-                    )
-                }
             }
         }
         composable(
@@ -449,7 +423,7 @@ fun BacklogNavHost(
                 initialMedia = initial,
                 viewModelFor = { media ->
                     viewModel(
-                        factory = RankingViewModelFactory(media, repository, movieRepository, bookRepository),
+                        factory = RankingViewModelFactory(media, repository, movieRepository),
                         key = "ranking_${media.name}",
                     )
                 },
@@ -458,7 +432,6 @@ fun BacklogNavHost(
                     when (media) {
                         MediaType.GAMES -> key.toLongOrNull()?.let { navController.navigate(Routes.gameDetail(it)) }
                         MediaType.MOVIES -> navController.navigate(Routes.movieDetail(key))
-                        MediaType.BOOKS -> navController.navigate(Routes.bookDetail(key))
                     }
                 },
                 onAddItems = { media ->
@@ -468,7 +441,7 @@ fun BacklogNavHost(
             )
         }
         composable(Routes.RECAP) {
-            val viewModel: RecapViewModel = viewModel(factory = RecapViewModelFactory(repository, movieRepository, bookRepository))
+            val viewModel: RecapViewModel = viewModel(factory = RecapViewModelFactory(repository, movieRepository))
             RecapScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
@@ -479,7 +452,7 @@ fun BacklogNavHost(
             )
         }
         composable(Routes.REVIEW) {
-            val viewModel: RatingReviewViewModel = viewModel(factory = RatingReviewViewModelFactory(repository, movieRepository, bookRepository))
+            val viewModel: RatingReviewViewModel = viewModel(factory = RatingReviewViewModelFactory(repository, movieRepository))
             RatingReviewScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable(Routes.DISCOVER) {
@@ -489,13 +462,6 @@ fun BacklogNavHost(
                 DiscoverScreen(
                     viewModel = viewModel,
                     onGameClick = { gameId -> navController.navigate(Routes.gameDetail(gameId)) },
-                    mediaSwitch = mediaSwitch,
-                )
-            } else if (libraryMedia == MediaType.BOOKS) {
-                val viewModel: BookDiscoverViewModel = viewModel(factory = BookDiscoverViewModelFactory(bookRepository))
-                BookDiscoverScreen(
-                    viewModel = viewModel,
-                    onBookClick = { bookKey -> navController.navigate(Routes.bookDetail(bookKey)) },
                     mediaSwitch = mediaSwitch,
                 )
             } else {
@@ -539,26 +505,6 @@ fun BacklogNavHost(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onTitleClick = { titleKey -> navController.navigate(Routes.movieDetail(titleKey)) },
-            )
-        }
-        composable(
-            route = Routes.BOOK_DETAIL,
-            arguments = listOf(navArgument("bookKey") { type = NavType.StringType }),
-        ) { backStackEntry ->
-            val bookKey = backStackEntry.arguments?.getString("bookKey") ?: return@composable
-            val viewModel: BookDetailViewModel = viewModel(
-                factory = BookDetailViewModelFactory(bookKey, bookRepository, shareLinkService),
-                key = "book_detail_$bookKey",
-            )
-            BookDetailScreen(
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                // A duplicate points to the saved book: replace this fiche so back returns to the list.
-                onOpenBook = { key ->
-                    navController.navigate(Routes.bookDetail(key)) {
-                        popUpTo(Routes.BOOK_DETAIL) { inclusive = true }
-                    }
-                },
             )
         }
         composable(Routes.TMDB_LOGIN) {
@@ -608,7 +554,6 @@ fun BacklogNavHost(
                     csvImportService,
                     AutoExportPreferences(appContext),
                     shareLinkService,
-                    bookRepository,
                 ),
             )
             SettingsScreen(

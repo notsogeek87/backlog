@@ -3,8 +3,6 @@ package com.davidgcd.backlog.data.csv
 import android.content.Context
 import android.net.Uri
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookAddResult
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.model.GameStatus
 import com.davidgcd.backlog.util.AppLogger
 import com.davidgcd.backlog.util.TitleSimilarity
@@ -35,8 +33,6 @@ data class CsvImportProgress(val done: Int, val total: Int)
 class CsvImportService(
     private val context: Context,
     private val repository: BacklogRepository,
-    /** Where `BOOK` rows go; without it (or for a file with none) only games are imported. */
-    private val bookRepository: BookRepository? = null,
 ) {
     suspend fun import(uri: Uri, onProgress: (CsvImportProgress) -> Unit = {}): CsvImportResult {
         val bytes = withContext(Dispatchers.IO) {
@@ -76,30 +72,8 @@ class CsvImportService(
                 val fields = CsvFormat.parseRow(line)
                 val type = typeIndex.takeIf { it >= 0 }?.let { fields.getOrNull(it) }
                 if (babelio != null || BookCsv.isBook(type)) {
-                    // A book comes from the file; what it lacks (cover, description…) is completed from Open Library, best effort.
-                    val book = if (babelio != null) {
-                        babelio.parse(line)
-                    } else {
-                        BookCsv.fromRow { column ->
-                            header.indexOf(column).takeIf { it >= 0 }?.let { fields.getOrNull(it) }?.trim()?.ifEmpty { null }
-                        }
-                    }
-                    try {
-                        val books = bookRepository
-                        if (book != null && books != null && books.addSaved(books.completeFromCatalog(book)) is BookAddResult.Added) {
-                            added++
-                        } else {
-                            skipped++
-                        }
-                    } catch (e: kotlinx.coroutines.CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        AppLogger.network.warn("Book CSV import row failed: ${e.message}")
-                        skipped++
-                        book?.title?.let(failedNames::add)
-                    } finally {
-                        onProgress(CsvImportProgress(done = index + 1, total = rows.size))
-                    }
+                    skipped++
+                    onProgress(CsvImportProgress(done = index + 1, total = rows.size))
                     return@forEachIndexed
                 }
                 val name = nameIndex.takeIf { it >= 0 }?.let { fields.getOrNull(it) }?.trim().orEmpty()

@@ -145,7 +145,6 @@ private fun RecapCard(recap: YearRecap) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RecapStat(recap.gamesFinished.toString(), stringResource(R.string.recap_games), Modifier.weight(1f))
             RecapStat((recap.moviesWatched + recap.seriesWatched).toString(), stringResource(R.string.recap_movies), Modifier.weight(1f))
-            RecapStat(recap.booksRead.toString(), stringResource(R.string.recap_books), Modifier.weight(1f))
         }
         val resources = LocalContext.current.resources
         val details = buildList {
@@ -204,7 +203,7 @@ private fun mediumRes(medium: Medium): Int = when (medium) {
 
 private fun recapText(context: Context, recap: YearRecap): String = buildString {
     appendLine(context.getString(R.string.recap_share_header, recap.year))
-    appendLine(context.getString(R.string.recap_share_line, recap.gamesFinished, recap.moviesWatched + recap.seriesWatched, recap.booksRead))
+    appendLine(context.getString(R.string.recap_share_line, recap.gamesFinished, recap.moviesWatched + recap.seriesWatched))
     if (recap.topGenres.isNotEmpty()) appendLine(context.getString(R.string.recap_top_genres) + " : " + recap.topGenres.joinToString(", ") { FrenchLabels.genre(it.first) })
     recap.picks.forEach { appendLine("★ ${it.title}") }
 }.trim()

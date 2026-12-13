@@ -52,7 +52,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="backlog" android:host="open" />
             </intent-filter>
-            <!-- Raccourcis d'icône : backlog://action/add/{games|movies|books}, backlog://action/recap. -->
+            <!-- Raccourcis d'icône : backlog://action/add/{games|movies}, backlog://action/recap. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

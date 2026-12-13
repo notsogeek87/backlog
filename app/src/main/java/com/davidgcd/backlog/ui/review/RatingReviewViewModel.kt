@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
 import com.davidgcd.backlog.model.Medium
 import com.davidgcd.backlog.model.RatingReview
@@ -30,7 +29,6 @@ data class RatingReviewState(
 class RatingReviewViewModel(
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(RatingReviewState())
     val state: StateFlow<RatingReviewState> = _state
@@ -43,7 +41,7 @@ class RatingReviewViewModel(
     fun start() {
         viewModelScope.launch {
             _state.value = RatingReviewState(isLoading = true)
-            val queue = RatingReview.queue(games.allGames(), movies.allMovies(), books.allBooks())
+            val queue = RatingReview.queue(games.allGames(), movies.allMovies(), emptyList())
             _state.value = RatingReviewState(isLoading = false, queue = queue)
         }
     }
@@ -55,7 +53,7 @@ class RatingReviewViewModel(
             when (item.medium) {
                 Medium.GAME -> item.key.toLongOrNull()?.let { id -> games.findEntity(id)?.let { games.setUserRating(it, rating) } }
                 Medium.MOVIE -> movies.find(item.key)?.let { movies.setUserRating(it, rating) }
-                Medium.BOOK -> books.find(item.key)?.let { books.setUserRating(it, rating) }
+                Medium.BOOK -> Unit
             }
             _state.update { it.copy(position = it.position + 1, rated = it.rated + 1) }
         }
@@ -69,11 +67,10 @@ class RatingReviewViewModel(
 class RatingReviewViewModelFactory(
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass == RatingReviewViewModel::class.java)
-        return RatingReviewViewModel(games, movies, books) as T
+        return RatingReviewViewModel(games, movies) as T
     }
 }

@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.davidgcd.backlog.data.repository.BacklogRepository
-import com.davidgcd.backlog.data.repository.BookRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
-import com.davidgcd.backlog.model.BookTop
 import com.davidgcd.backlog.model.MovieRanking
 import com.davidgcd.backlog.model.Ranking
 import com.davidgcd.backlog.ui.components.MediaType
@@ -24,7 +22,6 @@ data class RankItem(
     val subtitle: String? = null,
     val coverImageId: String? = null,
     val coverUrl: String? = null,
-    val isBook: Boolean = false,
     /** Faux tant que l'élément n'a jamais été placé : il suit les éléments classés, dans l'ordre d'ajout. */
     val ranked: Boolean = true,
 )
@@ -37,7 +34,6 @@ class RankingViewModel(
     private val media: MediaType,
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModel() {
 
     val items: StateFlow<List<RankItem>> = itemsFlow().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -49,11 +45,6 @@ class RankingViewModel(
         MediaType.MOVIES -> movies.observeAll().map { list ->
             MovieRanking.order(list).map {
                 RankItem(it.titleKey, it.title, it.year?.toString(), coverUrl = com.davidgcd.backlog.util.TmdbImage.poster(it.posterUrl, width = 185), ranked = it.userRank != null)
-            }
-        }
-        MediaType.BOOKS -> books.observeAll().map { list ->
-            BookTop.order(list).map {
-                RankItem(it.bookKey, it.title, it.authors?.substringBefore(';'), coverUrl = it.coverUrl, isBook = true, ranked = it.userRank != null)
             }
         }
     }
@@ -73,11 +64,6 @@ class RankingViewModel(
                     val moved = MovieRanking.moveTo(order, from, to)
                     if (moved !== order) movies.applyRanking(moved)
                 }
-                MediaType.BOOKS -> {
-                    val order = BookTop.order(books.allBooks())
-                    val moved = BookTop.moveTo(order, from, to)
-                    if (moved !== order) books.applyRanking(moved)
-                }
             }
         }
     }
@@ -95,11 +81,10 @@ class RankingViewModelFactory(
     private val media: MediaType,
     private val games: BacklogRepository,
     private val movies: MovieRepository,
-    private val books: BookRepository,
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         require(modelClass == RankingViewModel::class.java)
-        return RankingViewModel(media, games, movies, books) as T
+        return RankingViewModel(media, games, movies) as T
     }
 }
