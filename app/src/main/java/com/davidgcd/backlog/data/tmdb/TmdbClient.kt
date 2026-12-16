@@ -1,6 +1,7 @@
 package com.davidgcd.backlog.data.tmdb
 
 import com.davidgcd.backlog.model.CastMember
+import com.davidgcd.backlog.model.ActorHit
 import com.davidgcd.backlog.model.MediaTitle
 import com.davidgcd.backlog.model.MovieChart
 import com.davidgcd.backlog.model.PersonFilmography
@@ -60,6 +61,12 @@ class TmdbClient(
     @Volatile private var genreCache: Map<Int, String>? = null
 
     // --- catalogue ---------------------------------------------------------------------------
+
+    suspend fun searchActors(query: String): List<ActorHit> {
+        val q = query.trim()
+        if (q.isEmpty()) return emptyList()
+        return TmdbParsers.parseActors(call("GET", "/search/person", mapOf("query" to q, "include_adult" to "false")))
+    }
 
     suspend fun search(query: String): List<MediaTitle> {
         val q = query.trim()

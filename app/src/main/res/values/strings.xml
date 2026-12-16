@@ -37,7 +37,8 @@
     <string name="action_sort">Trier</string>
     <string name="action_filter">Filtrer</string>
     <string name="search_recent">Recherches récentes</string>
-    <string name="search_placeholder">Jeu, film ou série…</string>
+    <string name="search_placeholder">Jeu, film, série, acteur ou actrice…</string>
+    <string name="search_actors">Acteurs et actrices</string>
     <string name="search_also_in">Aussi dans %1$s</string>
     <string name="search_no_results">Aucun résultat</string>
     <string name="filter_show_archived">Afficher les archivés</string>
@@ -305,7 +306,7 @@
     <string name="media_games">Jeux</string>
     <string name="media_movies">Films &amp; séries</string>
     <string name="movies_title">Films &amp; séries</string>
-    <string name="movies_search_placeholder">Film, série ou jeu…</string>
+    <string name="movies_search_placeholder">Film, série, acteur, actrice ou jeu…</string>
     <string name="movies_search_error_tmdb">TMDB ne répond pas pour le moment. Réessaie dans un instant.</string>
     <string name="movies_empty">Ta liste est vide. Recherche un film ou une série, ou importe ta watchlist TMDB.</string>
     <string name="movies_empty_cta">Rechercher</string>

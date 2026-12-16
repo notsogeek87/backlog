@@ -1,6 +1,7 @@
 package com.davidgcd.backlog.data.tmdb
 
 import com.davidgcd.backlog.model.CastMember
+import com.davidgcd.backlog.model.ActorHit
 import com.davidgcd.backlog.model.MediaTitle
 import com.davidgcd.backlog.model.PersonFilmography
 import com.davidgcd.backlog.model.TitleKey
@@ -25,6 +26,20 @@ data class TmdbListItem(val title: MediaTitle, val userRating: Int?)
  * TMDB answers in French when asked (`language=fr-FR`), genre names included.
  */
 object TmdbParsers {
+
+    fun parseActors(json: String): List<ActorHit> {
+        val results = JSONObject(json).optJSONArray("results") ?: return emptyList()
+        return results.objects().mapNotNull { person ->
+            if (person.optString("known_for_department") != "Acting" || person.optBoolean("adult")) return@mapNotNull null
+            val id = person.optLong("id")
+            val name = (person.opt("name") as? String)?.trim().orEmpty()
+            if (id <= 0 || name.isEmpty()) return@mapNotNull null
+            val titles = person.optJSONArray("known_for")?.objects().orEmpty().mapNotNull {
+                (it.opt("title") as? String ?: it.opt("name") as? String)?.takeIf(String::isNotBlank)
+            }
+            ActorHit(id, name, person.opt("profile_path") as? String, titles)
+        }.distinctBy { it.id }
+    }
 
     /** `{"genres":[{"id":28,"name":"Action"}]}` → id → name. */
     fun parseGenres(json: String): Map<Int, String> {

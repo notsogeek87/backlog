@@ -10,6 +10,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TmdbParsersTest {
+    @Test
+    fun `actor search keeps distinct actors and reads movie and series names`() {
+        val actors = TmdbParsers.parseActors("""{"results":[
+            {"id":1,"name":" Alex ","known_for_department":"Acting","profile_path":null,
+             "known_for":[{"title":"Film"},{"name":"Série"}]},
+            {"id":1,"name":"Alex","known_for_department":"Acting"},
+            {"id":2,"name":"Alex","known_for_department":"Directing"},
+            {"id":3,"name":"Alex","known_for_department":"Acting","profile_path":"/a.jpg"},
+            {"name":"Missing ID","known_for_department":"Acting"}
+        ]}""")
+        assertEquals(listOf(1L, 3L), actors.map { it.id })
+        assertEquals("Alex", actors.first().name)
+        assertEquals(listOf("Film", "Série"), actors.first().knownFor)
+        assertNull(actors.first().photoPath)
+        assertEquals("/a.jpg", actors.last().photoPath)
+    }
+
     private val genres = mapOf(28 to "Action", 878 to "Science-Fiction", 18 to "Drame")
 
     @Test

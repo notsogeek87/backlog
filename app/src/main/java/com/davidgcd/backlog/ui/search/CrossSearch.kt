@@ -1,5 +1,15 @@
 package com.davidgcd.backlog.ui.search
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import coil.compose.AsyncImage
+import com.davidgcd.backlog.util.TmdbImage
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -24,6 +34,7 @@ import com.davidgcd.backlog.ui.components.AddButton
 import com.davidgcd.backlog.data.repository.BacklogRepository
 import com.davidgcd.backlog.data.repository.MovieRepository
 import com.davidgcd.backlog.model.Game
+import com.davidgcd.backlog.model.ActorHit
 import com.davidgcd.backlog.model.MediaTitle
 import com.davidgcd.backlog.ui.components.GameListItem
 import com.davidgcd.backlog.ui.components.MediaType
@@ -48,8 +59,9 @@ import kotlinx.coroutines.launch
 data class CrossSearchResults(
     val games: List<Game> = emptyList(),
     val movies: List<MediaTitle> = emptyList(),
+    val actors: List<ActorHit> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty()
+    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty() && actors.isEmpty()
 }
 
 /**
@@ -80,6 +92,7 @@ class CrossSearchViewModel(
         _results, savedGameIds, savedMovieIds,
     ) { results, gameIds, movieIds ->
         CrossSearchState(
+            actors = results.actors,
             games = results.games.map { it to (it.id in gameIds) },
             movies = results.movies.map { it to (it.id in movieIds) },
         )
@@ -100,7 +113,8 @@ class CrossSearchViewModel(
                 _results.value = coroutineScope {
                     val g = async { if (primary == MediaType.GAMES) emptyList() else attempt { this@CrossSearchViewModel.games.searchGames(query).take(PER_CATEGORY) } }
                     val m = async { if (primary == MediaType.MOVIES) emptyList() else attempt { this@CrossSearchViewModel.movies.search(query).take(PER_CATEGORY) } }
-                    CrossSearchResults(g.await(), m.await())
+                    val actors = async { attempt { movies.searchActors(query).take(PER_CATEGORY) } }
+                    CrossSearchResults(g.await(), m.await(), actors.await())
                 }
             } finally {
                 _isSearching.value = false
@@ -133,8 +147,9 @@ class CrossSearchViewModel(
 data class CrossSearchState(
     val games: List<Pair<Game, Boolean>> = emptyList(),
     val movies: List<Pair<MediaTitle, Boolean>> = emptyList(),
+    val actors: List<ActorHit> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty()
+    val isEmpty: Boolean get() = games.isEmpty() && movies.isEmpty() && actors.isEmpty()
 }
 
 class CrossSearchViewModelFactory(
@@ -151,6 +166,7 @@ class CrossSearchViewModelFactory(
 /** What a tab needs to show the other categories: the shared search plus where each kind of row leads. */
 class CrossSearch(
     val viewModel: CrossSearchViewModel,
+    val onActorClick: (Long) -> Unit,
     val onGameClick: (Long) -> Unit,
     val onMovieClick: (String) -> Unit,
 )
@@ -163,6 +179,29 @@ fun LazyListScope.crossSearchItems(
     onAdded: (String) -> Unit,
 ) {
     val vm = crossSearch.viewModel
+    if (state.actors.isNotEmpty()) {
+        item(key = "cross-actors-header") { SectionTitle(R.string.search_actors) }
+        items(state.actors.size, key = { "cross-actor-${state.actors[it].id}" }) { i ->
+            val actor = state.actors[i]
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { crossSearch.onActorClick(actor.id) }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TmdbImage.profile(actor.photoPath)?.let { photo ->
+                    AsyncImage(model = photo, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(44.dp, 60.dp))
+                }
+                Column {
+                    Text(actor.name, style = MaterialTheme.typography.titleMedium)
+                    if (actor.knownFor.isNotEmpty()) {
+                        Text(actor.knownFor.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                            color = Glass.TextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
     if (primary != MediaType.MOVIES && state.movies.isNotEmpty()) {
         item(key = "cross-movies-header") { SectionTitle(R.string.tab_movies) }
         items(state.movies.size, key = { "cross-movie-${state.movies[it].first.id}" }) { i ->

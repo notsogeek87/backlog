@@ -12,6 +12,7 @@ import com.davidgcd.backlog.data.local.titleKind
 import com.davidgcd.backlog.model.CastMember
 import com.davidgcd.backlog.model.CompletionClock
 import com.davidgcd.backlog.model.PersonFilmography
+import com.davidgcd.backlog.model.ActorHit
 import com.davidgcd.backlog.model.MediaTitle
 import com.davidgcd.backlog.model.MovieChart
 import com.davidgcd.backlog.model.MovieRanking
@@ -133,6 +134,8 @@ class MovieRepository(
     fun observe(titleKey: String): Flow<MovieEntity?> = dao.observeById(titleKey)
 
     suspend fun find(titleKey: String): MovieEntity? = dao.findById(titleKey)
+
+    suspend fun searchActors(query: String): List<ActorHit> = tmdb.searchActors(query)
 
     suspend fun search(query: String): List<MediaTitle> = tmdb.search(query).also(::remember)
 

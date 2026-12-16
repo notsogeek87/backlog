@@ -258,6 +258,7 @@ fun BacklogNavHost(
     val crossSearchViewModel: CrossSearchViewModel = viewModel(factory = CrossSearchViewModelFactory(repository, movieRepository))
     val crossSearch = CrossSearch(
         viewModel = crossSearchViewModel,
+        onActorClick = { id -> navController.navigate(Routes.person(id, false)) },
         onGameClick = { gameId -> navController.navigate(Routes.gameDetail(gameId)) },
         onMovieClick = { titleKey -> navController.navigate(Routes.movieDetail(titleKey)) },
     )
