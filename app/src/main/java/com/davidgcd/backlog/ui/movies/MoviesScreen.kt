@@ -411,6 +411,8 @@ fun MoviesScreen(
                         tmdbListsPrompt?.show(title.id, title.title)
                     },
                     onClick = { onMovieClick(it.id) },
+                    actors = if (isSearching) emptyList() else crossState.actors,
+                    onActorClick = { id -> crossSearch?.onActorClick?.invoke(id) },
                     extra = { if (crossSearch != null && !isSearching) crossSearchItems(crossState, MediaType.MOVIES, crossSearch, onCrossAdded) },
                 )
             } else if (isEmpty) {

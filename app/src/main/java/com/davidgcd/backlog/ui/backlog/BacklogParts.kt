@@ -117,7 +117,8 @@ import com.davidgcd.backlog.ui.components.labelRes
 import com.davidgcd.backlog.ui.components.rememberShareFlow
 import com.davidgcd.backlog.ui.components.shareDetailLink
 import com.davidgcd.backlog.ui.components.tint
-import com.davidgcd.backlog.ui.search.CrossSearch
+import com.davidgcd.backlog.model.ActorHit
+import com.davidgcd.backlog.ui.search.actorSearchItems
 import com.davidgcd.backlog.ui.search.CrossSearchState
 import com.davidgcd.backlog.ui.search.crossSearchItems
 import com.davidgcd.backlog.ui.theme.Glass
@@ -315,15 +316,18 @@ internal fun SearchResultsList(
     backlogIds: Set<Long>,
     onAdd: (Game, GameStatus?) -> Unit,
     onClick: (Game) -> Unit,
+    actors: List<ActorHit>,
+    onActorClick: (Long) -> Unit,
     extra: LazyListScope.() -> Unit = {},
 ) {
     // A fresh list state per first hit: new rows can never leave the list anchored below the tab's own results.
-    val listState = remember(results.firstOrNull()?.id) { androidx.compose.foundation.lazy.LazyListState() }
+    val listState = remember(actors.firstOrNull()?.id, results.firstOrNull()?.id) { androidx.compose.foundation.lazy.LazyListState() }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        actorSearchItems(actors, onActorClick)
         items(results, key = { it.id }) { game ->
             GameListItem(
                 name = game.name,

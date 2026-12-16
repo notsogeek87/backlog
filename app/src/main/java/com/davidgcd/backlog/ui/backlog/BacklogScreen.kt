@@ -458,6 +458,8 @@ fun BacklogScreen(
                         )
                     },
                     onClick = { onGameClick(it.id) },
+                    actors = if (isSearching) emptyList() else crossState.actors,
+                    onActorClick = { id -> crossSearch?.onActorClick?.invoke(id) },
                     extra = { if (crossSearch != null && !isSearching) crossSearchItems(crossState, MediaType.GAMES, crossSearch, onCrossAdded) },
                 )
             } else if (isBacklogEmpty) {

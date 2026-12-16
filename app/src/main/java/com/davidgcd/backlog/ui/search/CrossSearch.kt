@@ -66,7 +66,7 @@ data class CrossSearchResults(
 
 /**
  * Searches the categories a tab does *not* own, so a query typed on any tab also finds games, films & séries.
- * The tab's own results stay first; these are shown below them, [PER_CATEGORY] at most each.
+ * Actors precede the tab's own results, followed by other media. Each extra category has at most [PER_CATEGORY] hits.
  */
 class CrossSearchViewModel(
     private val games: BacklogRepository,
@@ -171,20 +171,13 @@ class CrossSearch(
     val onMovieClick: (String) -> Unit,
 )
 
-/** Appends one section per non-tab category (films & séries, games) that has hits. */
-fun LazyListScope.crossSearchItems(
-    state: CrossSearchState,
-    primary: MediaType,
-    crossSearch: CrossSearch,
-    onAdded: (String) -> Unit,
-) {
-    val vm = crossSearch.viewModel
-    if (state.actors.isNotEmpty()) {
-        item(key = "cross-actors-header") { SectionTitle(R.string.search_actors) }
-        items(state.actors.size, key = { "cross-actor-${state.actors[it].id}" }) { i ->
-            val actor = state.actors[i]
+fun LazyListScope.actorSearchItems(actors: List<ActorHit>, onActorClick: (Long) -> Unit) {
+    if (actors.isNotEmpty()) {
+        item(key = "cross-actors-header") { Text(stringResource(R.string.search_actors), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold) }
+        items(actors.size, key = { "cross-actor-${actors[it].id}" }) { i ->
+            val actor = actors[i]
             Row(
-                modifier = Modifier.fillMaxWidth().clickable { crossSearch.onActorClick(actor.id) }.padding(vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().clickable { onActorClick(actor.id) }.padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -202,6 +195,16 @@ fun LazyListScope.crossSearchItems(
             }
         }
     }
+}
+
+/** Appends one section per non-tab category (films & séries, games) that has hits. */
+fun LazyListScope.crossSearchItems(
+    state: CrossSearchState,
+    primary: MediaType,
+    crossSearch: CrossSearch,
+    onAdded: (String) -> Unit,
+) {
+    val vm = crossSearch.viewModel
     if (primary != MediaType.MOVIES && state.movies.isNotEmpty()) {
         item(key = "cross-movies-header") { SectionTitle(R.string.tab_movies) }
         items(state.movies.size, key = { "cross-movie-${state.movies[it].first.id}" }) { i ->
